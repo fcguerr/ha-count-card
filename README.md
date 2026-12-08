@@ -1,6 +1,6 @@
-# Countdown Card & Timer for Home Assistant
+# HA Count Card & Timer for Home Assistant
 
-[![Available in HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Custom Repository](https://img.shields.io/badge/HACS-Custom%20Repository-blue.svg)](https://hacs.xyz/)
 
 A clean, native-looking countdown card for Home Assistant. Track birthdays, holidays, vacations, and any important dates right on your dashboard. Now also includes a **Timer Card** for quick countdown timers and **Waze Travel Time** integration.
 
@@ -43,38 +43,30 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### Home Assistant Marketplace (2026.11 or newer)
+### HACS (Custom Repository)
 
-[![Open Countdown Card & Timer in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=semichcsc-byte&repository=ha-countdown-card&category=plugin)
+This is an independent fork and is **not** part of the original project's default HACS catalog.
 
-1. Open the repository with the button above, or search for **Countdown Card** in the Marketplace.
-2. Install it and reload the Home Assistant page.
-3. Go to any dashboard → Edit → **+ Add Card** → search for **Countdown Card** or **Countdown Timer Card**.
-4. For Countdown Card, use **+ New Countdown** to start adding events.
+[Open HA Count Card in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=fcguerr&repository=ha-count-card&category=plugin).
 
-The Marketplace uses the same default catalog as HACS. Existing HACS installations
-migrate automatically; do not install a second copy. Both cards are bundled in
-`countdown-card.js`, which is registered automatically as a JavaScript module.
-For YAML-managed resources, use the URL shown in the install dialog:
-`/local/community/ha-countdown-card/countdown-card.js`.
+If it is not already added:
 
-### HACS (Home Assistant 2026.10 and earlier)
+1. Open **HACS → ⋮ → Custom repositories**.
+2. Add `https://github.com/fcguerr/ha-count-card` and select **Dashboard** as the category.
+3. Install **HA Count Card & Timer** and reload the Home Assistant page.
+4. Add **Countdown Card** or **Countdown Timer Card** to your dashboard.
 
-[Open this repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=semichcsc-byte&repository=ha-countdown-card&category=plugin).
+Both cards are bundled in `countdown-card.js`. The Lovelace card type remains
+`custom:countdown-card` for compatibility with existing dashboards.
 
-1. Open **HACS**
-2. Search for **Countdown Card** and download it
-3. Reload the Home Assistant page
-4. Go to any dashboard → Edit → **+ Add Card** → search for **Countdown Card** or **Countdown Timer Card**
-5. For Countdown Card, use the **+ New Countdown** button to start adding events
-
-This repository is included in the default HACS catalog, so there is no need to add a custom repository. A Home Assistant restart is not required.
+For YAML-managed resources, use:
+`/hacsfiles/ha-count-card/countdown-card.js` (or the resource URL shown by HACS).
 
 ### Manual
 
-1. Download `countdown-card.js` from the [latest release](../../releases/latest)
-2. Copy it to your `config/www/` folder
-3. Go to **Settings → Dashboards → Resources → Add Resource**
+1. Download `countdown-card.js` from the [latest release](../../releases/latest).
+2. Copy it to your `config/www/` folder.
+3. Go to **Settings → Dashboards → Resources → Add Resource**.
    - URL: `/local/countdown-card.js`
    - Type: JavaScript Module
 
@@ -337,8 +329,8 @@ That's it! Add timers directly from the card UI:
 ## Development
 
 ```bash
-git clone https://github.com/semichcsc-byte/ha-countdown-card.git
-cd ha-countdown-card
+git clone https://github.com/fcguerr/ha-count-card.git
+cd ha-count-card
 npm install
 npm run build       # build once
 npm run watch       # rebuild on changes
