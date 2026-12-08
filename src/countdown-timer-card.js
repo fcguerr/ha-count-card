@@ -50,7 +50,7 @@ class CountdownTimerCard extends LitElement {
   }
 
   static getConfigElement() {
-    return document.createElement('countdown-timer-card-editor');
+    return document.createElement('ha-count-timer-card-editor');
   }
 
   static getStubConfig() {
@@ -663,13 +663,16 @@ class CountdownTimerCardEditor extends LitElement {
 // ═════════════════════════════════════════════════════════════════
 //  Register
 // ═════════════════════════════════════════════════════════════════
-customElements.define('countdown-timer-card', CountdownTimerCard);
-customElements.define('countdown-timer-card-editor', CountdownTimerCardEditor);
+// Unique names avoid collisions when the original Countdown Timer Card is installed.
+customElements.define('ha-count-timer-card', CountdownTimerCard);
+customElements.define('ha-count-timer-card-editor', CountdownTimerCardEditor);
+if (!customElements.get('countdown-timer-card')) customElements.define('countdown-timer-card', CountdownTimerCard);
+if (!customElements.get('countdown-timer-card-editor')) customElements.define('countdown-timer-card-editor', CountdownTimerCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'countdown-timer-card',
-  name: 'Countdown Timer Card',
+  type: 'ha-count-timer-card',
+  name: 'HA Count Timer Card',
   description: 'Set quick countdown timers — 15 seconds, 5 minutes, or any custom duration',
   preview: true,
 });
