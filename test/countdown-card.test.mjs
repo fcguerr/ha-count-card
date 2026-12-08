@@ -9,6 +9,7 @@ globalThis.customElements = {
   get: (name) => elements.get(name),
 };
 await import('../src/countdown-card.js');
+await import('../src/countdown-timer-card.js');
 const { _processEvents, _nextOccurrence, _onIconPicked, _renderIconField } =
   elements.get('ha-count-card').prototype;
 
@@ -158,4 +159,16 @@ test('single-event mode selects one event and wraps its index', () => {
 test('single-event mode handles an empty event collection', () => {
   assert.equal(card._currentEvent.call({ _activeIndex: 0 }, []), null);
   assert.equal(card._currentEvent.call({ _activeIndex: 0 }, null), null);
+});
+
+
+test('fork registers unique card and timer elements without legacy-name collisions', () => {
+  assert.ok(elements.get('ha-count-card'));
+  assert.ok(elements.get('ha-count-card-editor'));
+  assert.ok(elements.get('ha-count-timer-card'));
+  assert.ok(elements.get('ha-count-timer-card-editor'));
+  assert.equal(elements.has('countdown-card'), false);
+  assert.equal(elements.has('countdown-card-editor'), false);
+  assert.equal(elements.has('countdown-timer-card'), false);
+  assert.equal(elements.has('countdown-timer-card-editor'), false);
 });
