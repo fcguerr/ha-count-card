@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ha-count-card-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -39,6 +43,7 @@ jobs:
             exit 0
           fi
           git commit -m "Build Home Assistant card bundles"
+          git pull --rebase origin main
           git push
 
       # Only create release when pushing a tag
