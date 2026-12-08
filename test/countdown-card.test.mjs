@@ -10,7 +10,7 @@ globalThis.customElements = {
 };
 await import('../src/countdown-card.js');
 const { _processEvents, _nextOccurrence, _onIconPicked, _renderIconField } =
-  elements.get('countdown-card').prototype;
+  elements.get('ha-count-card').prototype;
 
 function nextOccurrence(t, now, event) {
   t.mock.timers.enable({ apis: ['Date'], now: new Date(now) });
@@ -64,7 +64,7 @@ test('the icon field falls back to text and accepts picker selections', () => {
   assert.equal(_renderIconField.call(form).values[0], 'mdi:calendar');
 });
 
-const card = elements.get('countdown-card').prototype;
+const card = elements.get('ha-count-card').prototype;
 
 function calendarRows(t, now, rows, events) {
   t.mock.timers.reset();
