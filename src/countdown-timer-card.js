@@ -666,8 +666,6 @@ class CountdownTimerCardEditor extends LitElement {
 // Unique names avoid collisions when the original Countdown Timer Card is installed.
 customElements.define('ha-count-timer-card', CountdownTimerCard);
 customElements.define('ha-count-timer-card-editor', CountdownTimerCardEditor);
-if (!customElements.get('countdown-timer-card')) customElements.define('countdown-timer-card', CountdownTimerCard);
-if (!customElements.get('countdown-timer-card-editor')) customElements.define('countdown-timer-card-editor', CountdownTimerCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
