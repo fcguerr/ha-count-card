@@ -66,7 +66,7 @@ For YAML-managed resources, use:
 
 ### Manual
 
-1. Download `countdown-card.js` from the [latest release](../../releases/latest).
+1. Download [`countdown-card.js`](https://raw.githubusercontent.com/fcguerr/ha-count-card/main/countdown-card.js) from the `main` branch.
 2. Copy it to your `config/www/` folder.
 3. Go to **Settings → Dashboards → Resources → Add Resource**.
    - URL: `/local/countdown-card.js`
