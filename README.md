@@ -26,6 +26,7 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 - **Visual editor** — full GUI editor in HA edit mode (calendar picker, icon picker, color picker)
 - **Year/month picker** — navigate the calendar quickly
 - **Upcoming/Past sections** — clear visual separation
+- **Single-event mode** — show one event at a time instead of a list, with optional automatic rotation
 - **Material Design icons** — any `mdi:` icon from the [MDI library](https://pictogrammers.com/library/mdi/), with presets and a searchable Home Assistant picker (or free-text entry when the picker is unavailable)
 - **"X years ago" display** — recurring events show years elapsed (e.g. "36 years ago" for birthdays)
 - **Time support** — countdown to a specific hour (e.g. "7h 25m left")
@@ -97,6 +98,9 @@ show_labels: true          # set false to hide Upcoming/Past headers
 show_add: true             # set false to hide the + New Countdown button
 show_date: true            # set false to hide the date line under event names
 show_progress: false       # set true to show progress bar on upcoming events
+display_mode: list          # list | single (one event at a time)
+auto_rotate: true           # rotate events automatically in single mode
+rotate_interval: 10         # seconds between events
 progress_mode: drain       # drain (shrinks) or fill (grows as event approaches)
 progress_opacity: 0.15     # progress bar opacity (0.05 to 0.6)
 date_format: DD/MM/YYYY    # custom date format (leave empty for auto)
@@ -146,6 +150,9 @@ events:
 | `row_style` | string | `solid` | Row background style: `solid`, `soft`, or `minimal` |
 | `show_date` | boolean | `true` | Show the date line under event names |
 | `show_progress` | boolean | `false` | Show a progress bar on upcoming event rows |
+| `display_mode` | string | `list` | `list` shows all events; `single` shows one event at a time |
+| `auto_rotate` | boolean | `true` | Automatically advance to the next event in `single` mode |
+| `rotate_interval` | number | `10` | Seconds between events in `single` mode (1–3600) |
 | `progress_mode` | string | `drain` | Progress bar mode: `drain` (shrinks) or `fill` (grows) |
 | `progress_opacity` | number | `0.15` | Progress bar opacity (`0.05` to `0.6`) |
 | `editable` | boolean | `true` | Allow adding/editing events from the card. Set `false` for read-only |
