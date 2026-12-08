@@ -58,8 +58,8 @@ If it is not already added:
 
 Both cards are bundled in `countdown-card.js`. The fork uses the unique Lovelace types `custom:ha-count-card` and
 `custom:ha-count-timer-card` so it can coexist with the original project.
-Legacy `custom:countdown-card` aliases are also registered when the original
-card is not already loaded.
+Existing cards using the original `custom:countdown-card` type remain on the
+original integration; change the type to `custom:ha-count-card` to use this fork.
 
 For YAML-managed resources, use:
 `/hacsfiles/ha-count-card/countdown-card.js` (or the resource URL shown by HACS).
