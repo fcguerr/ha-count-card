@@ -641,7 +641,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   static getConfigElement() {
-    return document.createElement('countdown-card-editor');
+    return document.createElement('ha-count-card-editor');
   }
 
   static getStubConfig() {
@@ -1724,13 +1724,17 @@ class CountdownCardEditor extends FormMixin(LitElement) {
 // ═════════════════════════════════════════════════════════════════
 //  Register
 // ═════════════════════════════════════════════════════════════════
-customElements.define('countdown-card', CountdownCard);
-customElements.define('countdown-card-editor', CountdownCardEditor);
+// The fork uses unique element names so it can coexist with the original card.
+// Keep legacy aliases when the original has not already registered them.
+customElements.define('ha-count-card', CountdownCard);
+customElements.define('ha-count-card-editor', CountdownCardEditor);
+if (!customElements.get('countdown-card')) customElements.define('countdown-card', CountdownCard);
+if (!customElements.get('countdown-card-editor')) customElements.define('countdown-card-editor', CountdownCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'countdown-card',
-  name: 'Countdown Card',
-  description: 'Track important events and dates with beautiful countdown timers',
+  type: 'ha-count-card',
+  name: 'HA Count Card',
+  description: 'Track important events and dates with automatic single-event rotation',
   preview: true,
 });
