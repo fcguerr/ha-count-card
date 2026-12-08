@@ -615,7 +615,7 @@ class CountdownCard extends FormMixin(LitElement) {
   static get properties() {
     return {
       config: {}, _tick: { state: true }, _activeIndex: { state: true },
-      _swipeOffset: { state: true }, _swipeDirection: { state: true },
+      _swipeOffset: { state: true }, _swipeDirection: { state: true }, _swipeAnimation: { state: true },
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
@@ -636,6 +636,7 @@ class CountdownCard extends FormMixin(LitElement) {
     this._activeIndex = 0;
     this._swipeOffset = 0;
     this._swipeDirection = 0;
+    this._swipeAnimation = 0;
     this._pointerStart = null;
     this._suppressSwipeClick = false;
     this._rotationTimer = null;
@@ -779,6 +780,7 @@ class CountdownCard extends FormMixin(LitElement) {
   _advanceEvent(direction, count = this._processEvents().length) {
     if (count < 2) return;
     this._swipeDirection = direction < 0 ? -1 : 1;
+    this._swipeAnimation++;
     this._activeIndex = (this._activeIndex + this._swipeDirection + count) % count;
     this._swipeOffset = 0;
   }
@@ -1288,7 +1290,7 @@ class CountdownCard extends FormMixin(LitElement) {
                      @pointercancel=${this._onSwipeCancel}
                      @lostpointercapture=${this._onSwipeCancel}
                      @keydown=${this._onSwipeKeydown}>
-                  <div class="single-swipe-inner ${this._swipeDirection > 0 ? 'swipe-next' : this._swipeDirection < 0 ? 'swipe-prev' : ''}"
+                  <div class="single-swipe-inner ${this._swipeDirection > 0 ? `swipe-next-${this._swipeAnimation % 2}` : this._swipeDirection < 0 ? `swipe-prev-${this._swipeAnimation % 2}` : ''}"
                        style="transform:translateX(${this._swipeOffset}px)">
                     ${this._row(current)}
                   </div>
@@ -1399,12 +1401,12 @@ class CountdownCard extends FormMixin(LitElement) {
       .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
       .single-swipe { overflow: hidden; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
       .single-swipe-inner { will-change: transform; }
-      .single-swipe-inner.swipe-next { animation: count-swipe-next .24s ease-out; }
-      .single-swipe-inner.swipe-prev { animation: count-swipe-prev .24s ease-out; }
+      .single-swipe-inner.swipe-next-0, .single-swipe-inner.swipe-next-1 { animation: count-swipe-next .24s ease-out; }
+      .single-swipe-inner.swipe-prev-0, .single-swipe-inner.swipe-prev-1 { animation: count-swipe-prev .24s ease-out; }
       @keyframes count-swipe-next { from { opacity: .55; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
       @keyframes count-swipe-prev { from { opacity: .55; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
       @media (prefers-reduced-motion: reduce) {
-        .single-swipe-inner.swipe-next, .single-swipe-inner.swipe-prev { animation: none; }
+        .single-swipe-inner.swipe-next-0, .single-swipe-inner.swipe-next-1, .single-swipe-inner.swipe-prev-0, .single-swipe-inner.swipe-prev-1 { animation: none; }
       }
       .divider {
         padding: 12px 0 4px; font-size: .75em; font-weight: 600;
