@@ -1728,8 +1728,6 @@ class CountdownCardEditor extends FormMixin(LitElement) {
 // Keep legacy aliases when the original has not already registered them.
 customElements.define('ha-count-card', CountdownCard);
 customElements.define('ha-count-card-editor', CountdownCardEditor);
-if (!customElements.get('countdown-card')) customElements.define('countdown-card', CountdownCard);
-if (!customElements.get('countdown-card-editor')) customElements.define('countdown-card-editor', CountdownCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
