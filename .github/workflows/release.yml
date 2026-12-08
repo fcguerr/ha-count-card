@@ -18,11 +18,26 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
+      - run: node --test
       - run: npm run build
 
-      # Copy to root for HACS
+      # HACS installs the root bundle named in hacs.json.
       - run: cp dist/countdown-card.js countdown-card.js
       - run: cp dist/countdown-timer-card.js countdown-timer-card.js
+
+      # Keep the installable bundle in sync with source on the default branch.
+      - name: Commit built bundles to main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add countdown-card.js countdown-timer-card.js dist/countdown-card.js dist/countdown-timer-card.js
+          if git diff --cached --quiet; then
+            echo "Built bundles are already up to date."
+            exit 0
+          fi
+          git commit -m "Build Home Assistant card bundles"
+          git push
 
       # Only create release when pushing a tag
       - name: Create Release
