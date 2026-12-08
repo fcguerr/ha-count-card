@@ -1,5 +1,5 @@
 {
-  "name": "ha-countdown-card",
+  "name": "ha-count-card",
   "version": "1.0.0",
   "description": "A countdown card for Home Assistant – track important events and dates",
   "main": "dist/countdown-card.js",
