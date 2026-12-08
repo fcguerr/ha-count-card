@@ -1,5 +1,7 @@
 name: Validate
 
+# Runs on every source or documentation update.
+
 permissions:
   contents: read
 
