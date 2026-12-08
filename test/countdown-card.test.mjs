@@ -146,3 +146,16 @@ test('a calendar row keeps its display format when it moves to the next event', 
   const self = { config: { card_id: 'c1' } };
   assert.equal(card._evtKey.call(self, first), card._evtKey.call(self, next));
 });
+
+test('single-event mode selects one event and wraps its index', () => {
+  const events = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+  assert.equal(card._currentEvent.call({ _activeIndex: 0 }, events), events[0]);
+  assert.equal(card._currentEvent.call({ _activeIndex: 1 }, events), events[1]);
+  assert.equal(card._currentEvent.call({ _activeIndex: 2 }, events), events[2]);
+  assert.equal(card._currentEvent.call({ _activeIndex: 3 }, events), events[0]);
+});
+
+test('single-event mode handles an empty event collection', () => {
+  assert.equal(card._currentEvent.call({ _activeIndex: 0 }, []), null);
+  assert.equal(card._currentEvent.call({ _activeIndex: 0 }, null), null);
+});
