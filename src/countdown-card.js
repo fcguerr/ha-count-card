@@ -1688,7 +1688,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       .editor { padding: 0; }
       .fld { margin-bottom: 12px; }
       .fld label { display: block; font-size: .82em; font-weight: 600; color: var(--t2); margin-bottom: 4px; }
-      .fld input[type="text"] {
+      .fld input[type="text"], .fld input[type="number"] {
         width: 100%; padding: 8px 12px; border: 1px solid var(--brd);
         border-radius: 8px; font-size: .95em; background: var(--sf);
         color: var(--t1); font-family: inherit; box-sizing: border-box;
