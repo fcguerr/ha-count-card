@@ -614,7 +614,7 @@ class CountdownCard extends FormMixin(LitElement) {
 
   static get properties() {
     return {
-      config: {}, _tick: { state: true },
+      config: {}, _tick: { state: true }, _activeIndex: { state: true },
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
@@ -632,6 +632,8 @@ class CountdownCard extends FormMixin(LitElement) {
   constructor() {
     super();
     this._formats = this._loadFormats();
+    this._activeIndex = 0;
+    this._rotationTimer = null;
     this._calendars = {};
     this._showForm = false;
     this._editIdx = -1;
@@ -674,6 +676,7 @@ class CountdownCard extends FormMixin(LitElement) {
       cfg.card_id = `cc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     }
     this.config = cfg;
+    this._activeIndex = 0;
     this._refreshCalendars();
   }
 
@@ -740,11 +743,38 @@ class CountdownCard extends FormMixin(LitElement) {
     super.connectedCallback();
     this._tick = Date.now();
     this._timer = setInterval(() => { this._tick = Date.now(); this._refreshCalendars(); }, 15000);
+    this._syncRotationTimer();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     clearInterval(this._timer);
+    clearInterval(this._rotationTimer);
+    this._rotationTimer = null;
+  }
+
+  updated(changedProperties) {
+    if (changedProperties.has('config')) this._syncRotationTimer();
+  }
+
+  _syncRotationTimer() {
+    clearInterval(this._rotationTimer);
+    this._rotationTimer = null;
+    if (!this.isConnected || this.config?.display_mode !== 'single' || this.config?.auto_rotate === false) return;
+    const seconds = Number(this.config?.rotate_interval ?? 10);
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    const delay = Math.max(1000, Math.min(3600000, seconds * 1000));
+    this._rotationTimer = setInterval(() => {
+      const count = this._processEvents().length;
+      if (count > 1) this._activeIndex = (this._activeIndex + 1) % count;
+      else this._activeIndex = 0;
+    }, delay);
+  }
+
+  _currentEvent(events) {
+    if (!events?.length) return null;
+    const index = Number.isInteger(this._activeIndex) ? this._activeIndex : 0;
+    return events[((index % events.length) + events.length) % events.length];
   }
 
   // ── All events ──────────────────────────────────────────────────
@@ -1171,6 +1201,8 @@ class CountdownCard extends FormMixin(LitElement) {
     const up = evts.filter(e => !e.isPast);
     const past = evts.filter(e => e.isPast);
     const sp = this.config.show_past !== false;
+    const single = this.config.display_mode === 'single';
+    const current = single ? this._currentEvent(evts) : null;
 
     return html`
       <ha-card>
@@ -1179,16 +1211,18 @@ class CountdownCard extends FormMixin(LitElement) {
         <div class="list">
           ${evts.length === 0
             ? html`<div class="empty">No events yet — tap + to add one!</div>`
-            : html`
-                ${up.length > 0 ? html`
-                  ${this.config.show_labels !== false ? html`<div class="divider">${this._t('upcoming', 'Upcoming')}</div>` : ''}
-                  ${up.map(e => this._row(e))}
-                ` : ''}
-                ${sp && past.length > 0 ? html`
-                  ${this.config.show_labels !== false ? html`<div class="divider">${this._t('past', 'Past')}</div>` : ''}
-                  ${past.map(e => this._row(e))}
-                ` : ''}
-              `}
+            : single
+              ? this._row(current)
+              : html`
+                  ${up.length > 0 ? html`
+                    ${this.config.show_labels !== false ? html`<div class="divider">${this._t('upcoming', 'Upcoming')}</div>` : ''}
+                    ${up.map(e => this._row(e))}
+                  ` : ''}
+                  ${sp && past.length > 0 ? html`
+                    ${this.config.show_labels !== false ? html`<div class="divider">${this._t('past', 'Past')}</div>` : ''}
+                    ${past.map(e => this._row(e))}
+                  ` : ''}
+                `}
         </div>
         ${this.config.show_add !== false && this.config.editable !== false ? html`
         <div class="add-wrap">
@@ -1376,6 +1410,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   getCardSize() {
+    if (this.config?.display_mode === 'single') return 2;
     const n = this.config?.events?.length || 0;
     return Math.ceil(n * 1.2) + 2;
   }
@@ -1492,6 +1527,35 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                  @input=${(e) => this._setTitle(e.target.value)}>
         </div>
         ` : ''}
+
+        <div class="fld">
+          <label>Event display</label>
+          <div class="tg tg-wrap">
+            ${['list', 'single'].map(v => html`
+              <button class="tb ${(this._config.display_mode || 'list') === v ? 'on' : ''}"
+                      @click=${() => { this._config = { ...this._config, display_mode: v }; this._fire(); }}>${v === 'list' ? 'List' : 'Single event'}</button>
+            `)}
+          </div>
+        </div>
+
+        ${this._config.display_mode === 'single' ? html`
+          <div class="fld row">
+            <label>Auto-rotate events</label>
+            <label class="sw">
+              <input type="checkbox" .checked=${this._config.auto_rotate !== false}
+                     @change=${() => { this._config = { ...this._config, auto_rotate: this._config.auto_rotate === false }; this._fire(); }}>
+              <span class="sl"></span>
+            </label>
+          </div>
+          ${this._config.auto_rotate !== false ? html`
+            <div class="fld">
+              <label>Rotation interval (seconds)</label>
+              <input type="number" min="1" max="3600"
+                     .value=${String(this._config.rotate_interval ?? 10)}
+                     @change=${(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n > 0) { this._config = { ...this._config, rotate_interval: Math.min(3600, Math.max(1, n)) }; this._fire(); } }}>
+            </div>
+          ` : nothing}
+        ` : nothing}
 
         <div class="fld row">
           <label>Show past events</label>
