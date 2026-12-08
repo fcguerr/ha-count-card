@@ -32,7 +32,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add countdown-card.js countdown-timer-card.js dist/countdown-card.js dist/countdown-timer-card.js
+          git add countdown-card.js countdown-timer-card.js
+          git add -f dist/countdown-card.js dist/countdown-timer-card.js
           if git diff --cached --quiet; then
             echo "Built bundles are already up to date."
             exit 0
