@@ -11,7 +11,7 @@ globalThis.customElements = {
 await import('../src/countdown-card.js');
 await import('../src/countdown-timer-card.js');
 const { _processEvents, _nextOccurrence, _onIconPicked, _renderIconField } =
-  elements.get('ha-count-card').prototype;
+  elements.get('ha-countdown').prototype;
 
 function nextOccurrence(t, now, event) {
   t.mock.timers.enable({ apis: ['Date'], now: new Date(now) });
@@ -65,7 +65,7 @@ test('the icon field falls back to text and accepts picker selections', () => {
   assert.equal(_renderIconField.call(form).values[0], 'mdi:calendar');
 });
 
-const card = elements.get('ha-count-card').prototype;
+const card = elements.get('ha-countdown').prototype;
 
 function calendarRows(t, now, rows, events) {
   t.mock.timers.reset();
@@ -228,11 +228,11 @@ test('instant transition changes the active event without creating an animation'
 });
 
 
-test('fork registers unique card and timer elements without legacy-name collisions', () => {
-  assert.ok(elements.get('ha-count-card'));
-  assert.ok(elements.get('ha-count-card-editor'));
-  assert.ok(elements.get('ha-count-timer-card'));
-  assert.ok(elements.get('ha-count-timer-card-editor'));
+test('HA Countdown registers both card elements and editors', () => {
+  assert.ok(elements.get('ha-countdown'));
+  assert.ok(elements.get('ha-countdown-editor'));
+  assert.ok(elements.get('ha-countdown-timer'));
+  assert.ok(elements.get('ha-countdown-timer-editor'));
   assert.equal(elements.has('countdown-card'), false);
   assert.equal(elements.has('countdown-card-editor'), false);
   assert.equal(elements.has('countdown-timer-card'), false);
