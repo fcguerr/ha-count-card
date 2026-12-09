@@ -1464,7 +1464,7 @@ class CountdownCard extends FormMixin(LitElement) {
       .hdr { padding: 16px 16px 8px; font-size: 1.2em; font-weight: 500; color: var(--t1); }
       .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
       /* The single-event swipe card uses the full inner width of ha-card. */
-      .list.single-event-list { padding-left: 0; padding-right: 0; }
+      .list.single-event-list { padding: 0; }
       .single-swipe { width: 100%; min-width: 0; }
       .single-swipe { overflow: hidden; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
       .single-swipe-track { display: flex; will-change: transform; }
