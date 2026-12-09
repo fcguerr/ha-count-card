@@ -243,7 +243,7 @@ test('HA Countdown registers both card elements and editors', () => {
 test('automatic language follows the Home Assistant locale and supports overrides', () => {
   const translate = (language, locale, strings = {}) => card._t.call({
     config: { language, strings },
-    _hass: { locale: { language: locale } },
+    _hass: { language: locale, locale: { language: 'en-US' } },
   }, 'days', 'days');
   assert.equal(translate('auto', 'pt-PT'), 'dias');
   assert.equal(translate('auto', 'en-GB'), 'days');
@@ -266,4 +266,32 @@ test('visual editor updates general options and custom labels without dropping o
   editor._setString('days', '');
   assert.equal(editor._config.strings.days, undefined);
   assert.equal(editor.fired, true);
+});
+
+
+test('automatic language prefers the Home Assistant interface language', () => {
+  const translate = (hass) => card._t.call({
+    config: { language: 'auto', strings: {} },
+    _hass: hass,
+  }, 'days', 'days');
+  assert.equal(translate({ language: 'pt-PT', locale: { language: 'en-US' } }), 'dias');
+  assert.equal(translate({ language: 'en-GB', locale: { language: 'pt-PT' } }), 'days');
+});
+
+test('visual editor render exposes language and custom label controls', () => {
+  const editorClass = elements.get('ha-countdown-editor');
+  const editor = Object.assign(Object.create(editorClass.prototype), {
+    _config: { events: [], language: 'auto' },
+  });
+  const template = editor.render();
+  const markup = template.strings.join('');
+  assert.match(markup, /Card language/);
+  assert.match(markup, /Automatic \(Home Assistant language\)/);
+  assert.match(markup, /label-grid/);
+  assert.match(markup, /Allow editing events on the card/);
+});
+
+test('card exposes its visual editor to Home Assistant', () => {
+  assert.equal(typeof elements.get('ha-countdown').getConfigElement, 'function');
+  assert.equal(elements.get('ha-countdown').getConfigElement(), undefined);
 });
