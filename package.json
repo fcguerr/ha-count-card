@@ -1,7 +1,7 @@
 {
-  "name": "ha-count-card",
+  "name": "ha-countdown",
   "version": "1.0.0",
-  "description": "A countdown card for Home Assistant – track important events and dates",
+  "description": "HA Countdown – event countdown and timer cards for Home Assistant",
   "main": "dist/countdown-card.js",
   "scripts": {
     "build": "rollup -c",
