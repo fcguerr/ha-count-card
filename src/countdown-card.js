@@ -762,7 +762,7 @@ class CountdownCard extends FormMixin(LitElement) {
   connectedCallback() {
     super.connectedCallback();
     this._tick = Date.now();
-    this._timer = setInterval(() => { this._tick = Date.now(); this._refreshCalendars(); }, 15000);
+    this._timer = setInterval(() => { this._tick = Date.now(); this._refreshCalendars(); }, 1000);
     this._syncRotationTimer();
   }
 
@@ -1069,13 +1069,13 @@ class CountdownCard extends FormMixin(LitElement) {
       day: 'dia', days: 'dias', weeks: 'semanas',
       month: 'mês', months: 'meses', year: 'ano', years: 'anos',
       turns: 'há', upcoming: 'Próximos', past: 'Passados',
-      today_label: 'hoje',
+      today_label: 'hoje', hours: 'horas',
     } : {
       today: 'Today!', left: 'left', ago: 'ago',
       day: 'day', days: 'days', weeks: 'weeks',
       month: 'month', months: 'months', year: 'year', years: 'years',
       turns: 'years ago', upcoming: 'Upcoming', past: 'Past',
-      today_label: 'today',
+      today_label: 'today', hours: 'hours',
     };
     return translations[key] ?? fallback;
   }
@@ -1163,16 +1163,22 @@ class CountdownCard extends FormMixin(LitElement) {
     return Math.max(0, years);
   }
 
+  _timedCountdown(e) {
+    const totalSeconds = Math.max(0, Math.floor(e.diffMs / 1000));
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return {
+      days,
+      clock: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`,
+    };
+  }
+
   _val(e) {
     if (e.isToday) return '';
-    // When event has time and is <24h away, show hours/minutes
-    if (e.hasTime && e.absDiff < 1 && !e.isPast) {
-      const ms = e.diffMs;
-      const h = Math.floor(ms / 3600000);
-      const m = Math.floor((ms % 3600000) / 60000);
-      if (h > 0) return `${h}h ${m}m`;
-      return `${m}m`;
-    }
+    // Timed events show whole remaining days; the sub-day remainder is shown below.
+    if (e.hasTime && !e.isPast) return this._timedCountdown(e).days;
     const fmt = this._getFormat(e);
     const d = Math.round(e.absDiff);
     const from = e.isPast ? e.targetDate : new Date();
@@ -1193,7 +1199,11 @@ class CountdownCard extends FormMixin(LitElement) {
 
   _lbl(e) {
     if (e.isToday) return this._t('today', 'Today!');
-    if (e.hasTime && e.absDiff < 1 && !e.isPast) return this._t('left', 'left');
+    if (e.hasTime && !e.isPast) {
+      const days = this._timedCountdown(e).days;
+      const unit = days === 1 ? this._t('day', 'day') : this._t('days', 'days');
+      return `${unit} ${this._t('left', 'left')}`;
+    }
     const fmt = this._getFormat(e);
     const suffix = e.isPast ? this._t('ago', 'ago') : this._t('left', 'left');
     switch (fmt) {
@@ -1469,8 +1479,21 @@ class CountdownCard extends FormMixin(LitElement) {
             </div>
             <div class="cl" style="${textWhite ? '' : `color:var(--t2)`}">${this._t('today_label', 'today')}</div>
           ` : html`
-            <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${!textWhite ? `color:${c}` : ''}">${this._val(e)}</div>
-            <div class="cl">${this._lbl(e)}</div>
+            ${e.hasTime && !e.isPast ? html`
+              <div class="timed-countdown">
+                <div class="timed-days">
+                  <span class="cv">${this._val(e)}</span>
+                  <span class="timed-days-label">${this._lbl(e)}</span>
+                </div>
+                <div class="timed-hours">
+                  <span class="timed-clock">${this._timedCountdown(e).clock}</span>
+                  <span class="timed-unit">${this._t('hours', 'hours')}</span>
+                </div>
+              </div>
+            ` : html`
+              <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${!textWhite ? `color:${c}` : ''}">${this._val(e)}</div>
+              <div class="cl">${this._lbl(e)}</div>
+            `}
           `}
         </div>
       </div>
@@ -1561,7 +1584,8 @@ class CountdownCard extends FormMixin(LitElement) {
       .row.rs-solid .nm { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
       .row.rs-solid .dt { color: rgba(255,255,255,.8); }
       .row.rs-solid .cv { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
-      .row.rs-solid .cl { color: rgba(255,255,255,.8); }
+      .row.rs-solid .cl, .row.rs-solid .timed-days-label, .row.rs-solid .timed-unit { color: rgba(255,255,255,.8); }
+      .row.rs-solid .timed-clock { color: #fff; }
       .dt { font-size: .78em; color: var(--t2); margin-top: 2px; }
       .dt.since { font-style: italic; }
 
@@ -1575,6 +1599,11 @@ class CountdownCard extends FormMixin(LitElement) {
       .waze-dur { font-weight: 600; }
       .waze-route { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .cd { text-align: right; flex-shrink: 0; min-width: 64px; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; padding-right: 2px; }
+      .timed-countdown { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; white-space: nowrap; }
+      .timed-days, .timed-hours { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
+      .timed-days .cv { font-size: 1.45em; }
+      .timed-days-label, .timed-unit { font-size: .68em; color: var(--t2); }
+      .timed-clock { font-size: .95em; font-weight: 600; font-variant-numeric: tabular-nums; }
       .cd:active { opacity: .7; }
       .today-ico { display: flex; align-items: center; justify-content: center; --mdc-icon-size: 32px; }
       .cd-today { cursor: default; }
