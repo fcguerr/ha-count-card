@@ -355,9 +355,16 @@ const FormMixin = (Base) => class extends Base {
         ${PRESET_COLORS.map(c => html`
           <button class="cdot ${c === this._formColor ? 'sel' : ''}"
                   style="background:${c}"
-                  aria-label="Select color"
+                  aria-label="Select color ${c}"
+                  title="${c}"
                   @click=${() => { this._formColor = c; }}></button>
         `)}
+        <label class="cdot custom-color" style="background:${this._formColor}"
+               title="Choose a custom color" aria-label="Choose a custom color">
+          <input type="color" .value=${this._formColor}
+                 @input=${(e) => { this._formColor = e.target.value; }}>
+          <ha-icon icon="mdi:eyedropper-variant"></ha-icon>
+        </label>
       </div>
 
       ${this._formCalendar ? nothing : html`
@@ -1871,23 +1878,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
             <option value="en">English</option>
           </select>
         </div>
-        <p class="note">Choose automatic language detection or force Portuguese/English. Custom labels below override the selected language.</p>
-        <div class="label-grid">
-          ${[
-            ['today','Today! / Hoje!'], ['left','Left / Restantes'], ['ago','Ago / Atrás'],
-            ['day','Day / Dia'], ['days','Days / Dias'], ['weeks','Weeks / Semanas'],
-            ['month','Month / Mês'], ['months','Months / Meses'], ['year','Year / Ano'],
-            ['years','Years / Anos'], ['turns','Years ago / Há'], ['upcoming','Upcoming / Próximos'],
-            ['past','Past / Passados'], ['today_label','Today / Hoje'],
-          ].map(([key, label]) => html`
-            <div class="fld">
-              <label>${label}</label>
-              <input type="text" .value=${this._config.strings?.[key] || ''}
-                     placeholder="Automatic"
-                     @change=${(e) => this._setString(key, e.target.value)}>
-            </div>
-          `)}
-        </div>
+        <p class="note">Automatic follows Home Assistant's interface language. You can also force Portuguese or English.</p>
 
         <div class="sec">Events (${evts.length})</div>
         <div class="evl">
@@ -1949,8 +1940,12 @@ class CountdownCardEditor extends FormMixin(LitElement) {
         border-radius: 8px; font-size: .95em; background: var(--sf);
         color: var(--t1); font-family: inherit; box-sizing: border-box;
       }
-      .label-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
       .note { font-size: .8em; color: var(--t2); margin: 4px 0 12px; }
+      .custom-color { position: relative; display: inline-flex; align-items: center; justify-content: center;
+        border: 2px solid var(--brd); color: white; cursor: pointer; overflow: hidden; }
+      .custom-color ha-icon { filter: drop-shadow(0 1px 2px #000); pointer-events: none; }
+      .custom-color input[type="color"] { position: absolute; inset: -8px; width: 52px; height: 52px;
+        opacity: 0; cursor: pointer; }
 
       .sw { position: relative; width: 44px; height: 24px; display: inline-block; }
       .sw input { opacity: 0; width: 0; height: 0; }
