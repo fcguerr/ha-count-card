@@ -1237,7 +1237,7 @@ class CountdownCard extends FormMixin(LitElement) {
       if (Array.isArray(obj)) {
         for (let i = 0; i < obj.length; i++) {
           const item = obj[i];
-          if (item?.type === 'custom:countdown-card') {
+          if (item?.type === 'custom:ha-countdown') {
             if (item.card_id) {
               if (item.card_id === myId) {
                 obj[i] = { ...item, events: newEvents };
