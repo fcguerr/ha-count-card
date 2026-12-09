@@ -1597,7 +1597,7 @@ class CountdownCard extends FormMixin(LitElement) {
         text-transform: uppercase; letter-spacing: 1px; color: var(--t2);
       }
       .row {
-        display: flex; align-items: center; padding: 13.5px 14px;
+        display: flex; align-items: center; padding: 16px 14px;
         border-radius: 12px; gap: 12px; cursor: default; position: relative;
         overflow: hidden;
         transition: box-shadow .15s;
@@ -1984,6 +1984,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
               <div class="ei-dot" style="background:${ev.color || PRESET_COLORS[0]}"></div>
               <div class="einf">
                 <span class="en">${ev.name}</span>
+                ${ev.background_image ? html`<ha-icon class="ei-image" icon="mdi:image-outline" title="Has background image" aria-label="Has background image"></ha-icon>` : nothing}
                 <span class="edt">${ev.calendar_entity ? `${ev.calendar_entity}${ev.match ? ` · “${ev.match}”` : ''}` : ev.date}${ev.recurring ? ` · ${recurrenceLabel(ev)}` : ''}${ev.type && ev.type !== 'event' ? ` · ${ev.type}` : ''}</span>
               </div>
               <div class="ea">
@@ -2057,6 +2058,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       .ei-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
       .einf { flex: 1; min-width: 0; display: flex; flex-direction: column; }
       .en { font-weight: 600; font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ei-image { --mdc-icon-size: 15px; color: var(--t2); opacity: .8; margin-left: 5px; vertical-align: middle; }
       .edt { font-size: .75em; color: var(--t2); }
       .ea { display: flex; gap: 4px; }
       .ib.x:hover { background: #FFEBEE; }
