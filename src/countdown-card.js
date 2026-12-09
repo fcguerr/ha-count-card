@@ -1267,45 +1267,30 @@ class CountdownCard extends FormMixin(LitElement) {
   // ── Render ──────────────────────────────────────────────────────
   render() {
     if (!this.config) return html``;
-    const evts = this._processEvents();
-    const up = evts.filter(e => !e.isPast);
-    const past = evts.filter(e => e.isPast);
-    const sp = this.config.show_past !== false;
-    const single = true;
-    const current = this._currentEvent(evts);
+    const events = this._processEvents();
+    const current = this._currentEvent(events);
 
     return html`
       <ha-card>
         ${this.config.title !== false
           ? html`<div class="hdr">${this.config.title || 'Countdowns'}</div>` : ''}
         <div class="list">
-          ${evts.length === 0
+          ${events.length === 0
             ? html`<div class="empty">No events yet — tap + to add one!</div>`
-            : single
-              ? html`
-                <div class="single-swipe" role="group" tabindex="0" aria-label="Countdown events. Swipe or use arrow keys to change event"
-                     @pointerdown=${this._onSwipeStart}
-                     @pointermove=${this._onSwipeMove}
-                     @pointerup=${this._onSwipeEnd}
-                     @pointercancel=${this._onSwipeCancel}
-                     @lostpointercapture=${this._onSwipeCancel}
-                     @keydown=${this._onSwipeKeydown}>
-                  <div class="single-swipe-inner ${this._swipeDirection > 0 ? `swipe-next-${this._swipeAnimation % 2}` : this._swipeDirection < 0 ? `swipe-prev-${this._swipeAnimation % 2}` : ''}"
-                       style="transform:translateX(${this._swipeOffset}px)">
-                    ${this._row(current)}
-                  </div>
+            : html`
+              <div class="single-swipe" role="group" tabindex="0" aria-label="Countdown events. Swipe or use arrow keys to change event"
+                   @pointerdown=${this._onSwipeStart}
+                   @pointermove=${this._onSwipeMove}
+                   @pointerup=${this._onSwipeEnd}
+                   @pointercancel=${this._onSwipeCancel}
+                   @lostpointercapture=${this._onSwipeCancel}
+                   @keydown=${this._onSwipeKeydown}>
+                <div class="single-swipe-inner ${this._swipeDirection > 0 ? `swipe-next-${this._swipeAnimation % 2}` : this._swipeDirection < 0 ? `swipe-prev-${this._swipeAnimation % 2}` : ''}"
+                     style="transform:translateX(${this._swipeOffset}px)">
+                  ${this._row(current)}
                 </div>
-              `
-              : html`
-                  ${up.length > 0 ? html`
-                    ${this.config.show_labels !== false ? html`<div class="divider">${this._t('upcoming', 'Upcoming')}</div>` : ''}
-                    ${up.map(e => this._row(e))}
-                  ` : ''}
-                  ${sp && past.length > 0 ? html`
-                    ${this.config.show_labels !== false ? html`<div class="divider">${this._t('past', 'Past')}</div>` : ''}
-                    ${past.map(e => this._row(e))}
-                  ` : ''}
-                `}
+              </div>
+            `}
         </div>
         ${this.config.show_add !== false && this.config.editable !== false ? html`
         <div class="add-wrap">
@@ -1329,7 +1314,6 @@ class CountdownCard extends FormMixin(LitElement) {
       </ha-card>
     `;
   }
-
   _row(e) {
     const c = this._color(e);
     const rs = this.config.row_style || 'solid';
@@ -1642,15 +1626,6 @@ class CountdownCardEditor extends FormMixin(LitElement) {
           <label class="sw">
             <input type="checkbox" .checked=${this._config.show_past !== false}
                    @change=${this._togPast}>
-            <span class="sl"></span>
-          </label>
-        </div>
-
-        <div class="fld row">
-          <label>Show section labels</label>
-          <label class="sw">
-            <input type="checkbox" .checked=${this._config.show_labels !== false}
-                   @change=${() => { this._config = { ...this._config, show_labels: !(this._config.show_labels !== false) }; this._fire(); }}>
             <span class="sl"></span>
           </label>
         </div>
