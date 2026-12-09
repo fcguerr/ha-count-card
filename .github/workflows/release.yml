@@ -9,7 +9,7 @@ on:
       - main
 
 concurrency:
-  group: ha-count-card-build-${{ github.ref }}
+  group: ha-countdown-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
             echo "Built bundles are already up to date."
             exit 0
           fi
-          git commit -m "Build Home Assistant card bundles"
+          git commit -m "Build HA Countdown bundles"
           git pull --rebase origin main
           git push
 
