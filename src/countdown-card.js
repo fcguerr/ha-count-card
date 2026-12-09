@@ -807,22 +807,15 @@ class CountdownCard extends FormMixin(LitElement) {
       return;
     }
 
-    const width = this.shadowRoot?.querySelector('.single-swipe')?.getBoundingClientRect().width || 0;
-    const startOffset = width
-      ? Math.max(-width, Math.min(width, Number(dragOffset) || 0))
-      : (Number(dragOffset) || 0);
+    const axis = this.config?.swipe_direction === 'vertical' ? 'y' : 'x';
+    const bounds = this.shadowRoot?.querySelector('.single-swipe')?.getBoundingClientRect();
+    const extent = axis === 'y' ? (bounds?.height || 0) : (bounds?.width || 0);
+    const startOffset = extent ? Math.max(-extent, Math.min(extent, Number(dragOffset) || 0)) : (Number(dragOffset) || 0);
+    const duration = Math.max(100, Math.min(1500, Number(this.config?.transition_duration ?? 300)));
     const token = ++this._transitionSequence;
-
-    this._transitionState = {
-      fromIndex,
-      toIndex,
-      direction: this._swipeDirection,
-      startOffset,
-      token,
-    };
-
+    this._transitionState = { fromIndex, toIndex, direction: this._swipeDirection, axis, startOffset, duration, token };
     clearTimeout(this._transitionTimer);
-    this._transitionTimer = setTimeout(() => this._finishTransition(token), 420);
+    this._transitionTimer = setTimeout(() => this._finishTransition(token), duration + 100);
   }
 
   _finishTransition(token) {
@@ -858,23 +851,29 @@ class CountdownCard extends FormMixin(LitElement) {
     if (!p || p.id !== ev.pointerId) return;
     const dx = ev.clientX - p.x;
     const dy = ev.clientY - p.y;
-    if (!p.horizontal && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) p.horizontal = true;
+    const vertical = this.config?.swipe_direction === 'vertical';
+    const primary = vertical ? dy : dx;
+    const secondary = vertical ? dx : dy;
+    if (!p.horizontal && Math.abs(primary) > 8 && Math.abs(primary) > Math.abs(secondary) * 1.2) p.horizontal = true;
     if (!p.horizontal) return;
     ev.preventDefault();
-    p.lastX = ev.clientX;
-    this._swipeOffset = dx;
+    if (vertical) p.lastY = ev.clientY;
+    else p.lastX = ev.clientX;
+    this._swipeOffset = primary;
   }
 
   _onSwipeEnd(ev) {
     const p = this._pointerStart;
     if (!p || p.id !== ev.pointerId) return;
     this._pointerStart = null;
-    const dx = ev.clientX - p.x;
-    const width = ev.currentTarget.getBoundingClientRect().width || 1;
-    const threshold = Math.max(36, Math.min(90, width * 0.18));
-    if (p.horizontal && Math.abs(dx) >= threshold) {
+    const vertical = this.config?.swipe_direction === 'vertical';
+    const delta = vertical ? ev.clientY - p.y : ev.clientX - p.x;
+    const bounds = ev.currentTarget.getBoundingClientRect();
+    const extent = vertical ? (bounds.height || 1) : (bounds.width || 1);
+    const threshold = Math.max(36, Math.min(90, extent * 0.18));
+    if (p.horizontal && Math.abs(delta) >= threshold) {
       this._suppressSwipeClick = true;
-      this._advanceEvent(dx < 0 ? 1 : -1, undefined, dx);
+      this._advanceEvent(delta < 0 ? 1 : -1, undefined, delta);
       setTimeout(() => { this._suppressSwipeClick = false; }, 400);
     }
     this._swipeOffset = 0;
@@ -890,9 +889,12 @@ class CountdownCard extends FormMixin(LitElement) {
 
   _onSwipeKeydown(ev) {
     
-    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    const vertical = this.config?.swipe_direction === 'vertical';
+    const previousKey = vertical ? 'ArrowUp' : 'ArrowLeft';
+    const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
+    if (ev.key !== previousKey && ev.key !== nextKey) return;
     ev.preventDefault();
-    this._advanceEvent(ev.key === 'ArrowLeft' ? -1 : 1);
+    this._advanceEvent(ev.key === previousKey ? -1 : 1);
     this._syncRotationTimer();
   }
 
@@ -1346,9 +1348,12 @@ class CountdownCard extends FormMixin(LitElement) {
                   const next = events[transition.toIndex] || current;
                   const isNext = transition.direction > 0;
                   const startBase = isNext ? '0%' : '-50%';
+                  const axisClass = transition.axis === 'y' ? 'vertical' : 'horizontal';
+                  const variant = this._swipeAnimation % 2;
+                  const effectClass = isNext ? `swipe-next-${variant}` : `swipe-prev-${variant}`;
                   return html`
-                    <div class="single-swipe-track is-transition ${isNext ? 'swipe-next' : 'swipe-prev'}"
-                         style="--swipe-start:calc(${startBase} + ${transition.startOffset}px)"
+                    <div class="single-swipe-track is-transition ${axisClass} ${effectClass}"
+                         style="--swipe-start:calc(${startBase} + ${transition.startOffset}px);--swipe-duration:${transition.duration}ms"
                          @animationend=${this._onSwipeAnimationEnd}>
                       ${isNext ? html`
                         <div class="single-swipe-slide">${this._row(previous)}</div>
@@ -1462,21 +1467,29 @@ class CountdownCard extends FormMixin(LitElement) {
       .single-swipe-track { display: flex; will-change: transform; }
       .single-swipe-track.is-current { width: 100%; transform: translateX(var(--swipe-offset, 0px)); }
       .single-swipe-track.is-transition {
-        width: 200%; animation-duration: .3s; animation-timing-function: ease-out;
-        animation-fill-mode: both;
+        width: 200%; animation-duration: var(--swipe-duration, 300ms);
+        animation-timing-function: ease-out; animation-fill-mode: both;
       }
-      .single-swipe-track.is-transition.swipe-next { animation-name: count-swipe-next; }
-      .single-swipe-track.is-transition.swipe-prev { animation-name: count-swipe-prev; }
+      .single-swipe-track.is-transition.swipe-next-0 { animation-name: count-swipe-next-0; }
+      .single-swipe-track.is-transition.swipe-next-1 { animation-name: count-swipe-next-1; }
+      .single-swipe-track.is-transition.swipe-prev-0 { animation-name: count-swipe-prev-0; }
+      .single-swipe-track.is-transition.swipe-prev-1 { animation-name: count-swipe-prev-1; }
+      .single-swipe-track.is-transition.vertical { flex-direction: column; width: 100%; height: 200%; }
       .single-swipe-slide { flex: 0 0 100%; width: 100%; min-width: 0; }
-      .single-swipe-track.is-transition .single-swipe-slide { flex-basis: 50%; width: 50%; }
-      @keyframes count-swipe-next {
-        from { transform: translateX(var(--swipe-start, 0px)); }
-        to { transform: translateX(-50%); }
-      }
-      @keyframes count-swipe-prev {
-        from { transform: translateX(var(--swipe-start, -50%)); }
-        to { transform: translateX(0); }
-      }
+      .single-swipe-track.is-transition:not(.vertical) .single-swipe-slide { flex-basis: 50%; width: 50%; }
+      .single-swipe-track.is-transition.vertical .single-swipe-slide { flex: 0 0 50%; width: 100%; height: 50%; }
+      @keyframes count-swipe-next-0 { from { transform: translateX(var(--swipe-start, 0px)); } to { transform: translateX(-50%); } }
+      @keyframes count-swipe-next-1 { from { transform: translateX(var(--swipe-start, 0px)); } to { transform: translateX(-50%); } }
+      @keyframes count-swipe-prev-0 { from { transform: translateX(var(--swipe-start, -50%)); } to { transform: translateX(0); } }
+      @keyframes count-swipe-prev-1 { from { transform: translateX(var(--swipe-start, -50%)); } to { transform: translateX(0); } }
+      .single-swipe-track.is-transition.vertical.swipe-next-0 { animation-name: count-swipe-y-next-0; }
+      .single-swipe-track.is-transition.vertical.swipe-next-1 { animation-name: count-swipe-y-next-1; }
+      .single-swipe-track.is-transition.vertical.swipe-prev-0 { animation-name: count-swipe-y-prev-0; }
+      .single-swipe-track.is-transition.vertical.swipe-prev-1 { animation-name: count-swipe-y-prev-1; }
+      @keyframes count-swipe-y-next-0 { from { transform: translateY(var(--swipe-start, 0px)); } to { transform: translateY(-50%); } }
+      @keyframes count-swipe-y-next-1 { from { transform: translateY(var(--swipe-start, 0px)); } to { transform: translateY(-50%); } }
+      @keyframes count-swipe-y-prev-0 { from { transform: translateY(var(--swipe-start, -50%)); } to { transform: translateY(0); } }
+      @keyframes count-swipe-y-prev-1 { from { transform: translateY(var(--swipe-start, -50%)); } to { transform: translateY(0); } }
       .divider {
         padding: 12px 0 4px; font-size: .75em; font-weight: 600;
         text-transform: uppercase; letter-spacing: 1px; color: var(--t2);
@@ -1710,10 +1723,25 @@ class CountdownCardEditor extends FormMixin(LitElement) {
           <label>Transition effect</label>
           <div class="tg tg-wrap">
             <button class="tb ${(this._config.swipe_effect || 'slide') === 'instant' ? 'on' : ''}"
-                    @click=${() => { this._config = { ...this._config, swipe_effect: 'instant' }; this._fire(); }}>Instant</button>
+                    @click=${() => { this._config = { ...this._config, swipe_effect: 'instant' }; this._fire(); }}>Immediate</button>
             <button class="tb ${(this._config.swipe_effect || 'slide') === 'slide' ? 'on' : ''}"
                     @click=${() => { this._config = { ...this._config, swipe_effect: 'slide' }; this._fire(); }}>Swipe</button>
           </div>
+        </div>
+        <div class="fld">
+          <label>Swipe direction</label>
+          <div class="tg tg-wrap">
+            <button class="tb ${(this._config.swipe_direction || 'horizontal') === 'horizontal' ? 'on' : ''}"
+                    @click=${() => { this._config = { ...this._config, swipe_direction: 'horizontal' }; this._fire(); }}>Horizontal</button>
+            <button class="tb ${this._config.swipe_direction === 'vertical' ? 'on' : ''}"
+                    @click=${() => { this._config = { ...this._config, swipe_direction: 'vertical' }; this._fire(); }}>Vertical</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Transition duration (ms)</label>
+          <input type="number" min="100" max="1500" step="50"
+                 .value=${String(this._config.transition_duration ?? 300)}
+                 @change=${(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) { this._config = { ...this._config, transition_duration: Math.max(100, Math.min(1500, n)) }; this._fire(); } }}>
         </div>
 
         <div class="fld row">
