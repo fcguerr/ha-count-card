@@ -287,7 +287,7 @@ test('visual editor render exposes language and custom label controls', () => {
   const markup = template.strings.join('');
   assert.match(markup, /Card language/);
   assert.match(markup, /Automatic \(Home Assistant language\)/);
-  assert.match(markup, /label-grid/);
+  assert.doesNotMatch(markup, /label-grid/);
   assert.match(markup, /Allow editing events on the card/);
 });
 
@@ -298,7 +298,7 @@ test('event editor offers a native custom color picker alongside presets', () =>
     _formName: 'Test', _formIcon: 'calendar', _formColor: '#123456',
     _formCalendar: '', _formMatch: '', _formHour: '', _formMinute: '',
     _formRecurring: 'never', _formInterval: 1, _formWaze: '',
-    _calY: 2026, _calM: 0, _calD: 1, _calView: 'days',
+    _calY: 2026, _calM: 0, _calD: 1, _calView: 'years',
   });
   const template = editor._renderFormBody(false, () => {}, () => {}, () => {});
   const markup = template.strings.join('');
