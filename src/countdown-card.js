@@ -1597,7 +1597,7 @@ class CountdownCard extends FormMixin(LitElement) {
         text-transform: uppercase; letter-spacing: 1px; color: var(--t2);
       }
       .row {
-        display: flex; align-items: center; padding: 12px 14px;
+        display: flex; align-items: center; padding: 13.5px 14px;
         border-radius: 12px; gap: 12px; cursor: default; position: relative;
         overflow: hidden;
         transition: box-shadow .15s;
