@@ -91,6 +91,8 @@ show_progress: false       # set true to show progress bar on upcoming events
 auto_rotate: true           # automatically advance through the events
 rotate_interval: 10         # seconds between events (1–3600)
 swipe_effect: slide         # slide | instant
+swipe_direction: horizontal # horizontal | vertical
+transition_duration: 300     # milliseconds (100–1500)
 progress_mode: drain       # drain (shrinks) or fill (grows as event approaches)
 progress_opacity: 0.15     # progress bar opacity (0.05 to 0.6)
 date_format: DD/MM/YYYY    # custom date format (leave empty for auto)
@@ -141,7 +143,9 @@ events:
 | `show_progress` | boolean | `false` | Show a progress bar on upcoming event rows |
 | `auto_rotate` | boolean | `true` | Automatically advance to the next event |
 | `rotate_interval` | number | `10` | Seconds between events (1–3600) |
-| `swipe_effect` | string | `slide` | Transition between events: `slide` (smooth horizontal swipe) or `instant` (no animation) |
+| `swipe_effect` | string | `slide` | Transition between events: `slide` (animated) or `instant` (no animation) |
+| `swipe_direction` | string | `horizontal` | Swipe direction: `horizontal` or `vertical` |
+| `transition_duration` | number | `300` | Transition duration in milliseconds (100–1500) |
 | `progress_mode` | string | `drain` | Progress bar mode: `drain` (shrinks) or `fill` (grows) |
 | `progress_opacity` | number | `0.15` | Progress bar opacity (`0.05` to `0.6`) |
 | `editable` | boolean | `true` | Allow adding/editing events from the card. Set `false` for read-only |
@@ -250,7 +254,7 @@ Use `soft` or `minimal` to blend better with themes like Frosted Glass.
 
 ### Localization
 
-By default, the card follows the Home Assistant language when `language: auto` (the default). You can force Portuguese with `language: pt` or English with `language: en`. The visual editor exposes these options and fields for custom labels, so YAML editing is not required.
+By default, the card follows the Home Assistant language when `language: auto` (the default). You can force Portuguese with `language: pt` or English with `language: en`. The visual editor exposes the language selector. Advanced custom label overrides remain available through the `strings` YAML option.
 
 For advanced YAML configurations, you can still override any label with `strings`:
 
