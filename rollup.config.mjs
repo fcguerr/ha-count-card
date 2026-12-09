@@ -13,15 +13,4 @@ export default [
       terser(),
     ],
   },
-  {
-    input: 'src/countdown-timer-card.js',
-    output: {
-      file: 'dist/countdown-timer-card.js',
-      format: 'es',
-    },
-    plugins: [
-      resolve(),
-      terser(),
-    ],
-  },
 ];
