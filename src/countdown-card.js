@@ -87,6 +87,7 @@ const FormMixin = (Base) => class extends Base {
     this._formName = '';
     this._formIcon = 'calendar';
     this._formColor = PRESET_COLORS[0];
+    this._formImage = '';
     this._formType = 'event';
     this._formRecurring = 'never';
     this._formInterval = 1;
@@ -109,6 +110,7 @@ const FormMixin = (Base) => class extends Base {
     this._formName = e.name;
     this._formIcon = normalizeIcon(e.icon);
     this._formColor = e.color || PRESET_COLORS[0];
+    this._formImage = e.background_image || '';
     this._formType = e.type || 'event';
     const { rec, interval } = getRecurrence(e);
     this._formRecurring = rec || 'never';
@@ -150,6 +152,7 @@ const FormMixin = (Base) => class extends Base {
       };
       if ((this._formMatch || '').trim()) evt.match = this._formMatch.trim();
       if (this._formWaze && this._formWaze.trim()) evt.waze_entity = this._formWaze.trim();
+      if (this._formImage) evt.background_image = this._formImage;
       return evt;
     }
     const evt = {
@@ -163,6 +166,7 @@ const FormMixin = (Base) => class extends Base {
     const interval = parseInt(this._formInterval, 10);
     if (evt.recurring && interval > 1) evt.interval = interval;
     if (this._formWaze && this._formWaze.trim()) evt.waze_entity = this._formWaze.trim();
+    if (this._formImage) evt.background_image = this._formImage;
     return evt;
   }
 
@@ -280,6 +284,29 @@ const FormMixin = (Base) => class extends Base {
     `;
   }
 
+  _handleImagePicked(ev) {
+    const file = ev.target.files?.[0];
+    if (!file || !file.type?.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1400 / img.width, 900 / img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        context.drawImage(img, 0, 0, canvas.width, canvas.height);
+        this._formImage = canvas.toDataURL('image/jpeg', 0.82);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  _clearFormImage() { this._formImage = ''; }
+
   _renderFormBody(isEdit, onSave, onDelete, onClose) {
     const today = new Date();
 
@@ -365,6 +392,19 @@ const FormMixin = (Base) => class extends Base {
                  @input=${(e) => { this._formColor = e.target.value; }}>
           <ha-icon icon="mdi:eyedropper-variant"></ha-icon>
         </label>
+      </div>
+
+      <div class="fl">Event background image <span style="font-weight:400;opacity:.6">(optional)</span></div>
+      <div class="image-upload">
+        <input type="file" accept="image/*" aria-label="Upload event background image"
+               @change=${this._handleImagePicked}>
+        ${this._formImage ? html`
+          <div class="image-preview">
+            <img src=${this._formImage} alt="Event background preview">
+            <button class="time-clear" type="button" aria-label="Remove background image"
+                    @click=${this._clearFormImage}>Remove image</button>
+          </div>
+        ` : html`<div class="image-help">Choose an image for this event. It is resized before being saved in the dashboard.</div>`}
       </div>
 
       ${this._formCalendar ? nothing : html`
@@ -547,6 +587,11 @@ const FORM_STYLES = css`
 
   /* Colors */
   .colr { display: flex; gap: 10px; flex-wrap: wrap; }
+  .image-upload { display: flex; flex-direction: column; gap: 8px; }
+  .image-upload input[type="file"] { width: 100%; font-size: .85em; color: var(--t2); }
+  .image-help { font-size: .78em; color: var(--t2); }
+  .image-preview { display: flex; align-items: center; gap: 10px; }
+  .image-preview img { width: 112px; height: 64px; object-fit: cover; border-radius: 8px; }
   .cdot {
     width: 36px; height: 36px; border-radius: 50%;
     border: 3px solid transparent; cursor: pointer; transition: transform .15s;
@@ -627,7 +672,7 @@ class CountdownCard extends FormMixin(LitElement) {
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -1435,14 +1480,18 @@ class CountdownCard extends FormMixin(LitElement) {
     const c = this._color(e);
     const rs = this.config.row_style || 'solid';
     const iconId = resolveIcon(e.icon);
-    const rowStyle = rs === 'minimal' ? '' : rs === 'soft' ? `background:${c}33` : `background:${c}`;
-    const textWhite = rs === 'solid';
+    const rowStyle = e.background_image
+      ? `background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),url("${e.background_image}");background-size:cover;background-position:center;background-repeat:no-repeat`
+      : rs === 'minimal' ? '' : rs === 'soft' ? `background:${c}33` : `background:${c}`;
+    const textWhite = rs === 'solid' || !!e.background_image;
+    const titleFontSize = Number(this.config.title_font_size) || 15;
+    const dateFontSize = Number(this.config.date_font_size) || 12;
     const showProgress = this.config.show_progress === true;
     const rawPct = showProgress ? this._progressPct(e) : 0;
     const pct = this.config.progress_mode === 'fill' ? (100 - rawPct) : rawPct;
     const pOpacity = this.config.progress_opacity != null ? this.config.progress_opacity : 0.15;
     return html`
-      <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} rs-${rs}"
+      <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} ${e.background_image ? 'has-background-image' : ''} rs-${rs}"
            style="${rowStyle}"
            @click=${() => { if (!this._suppressSwipeClick && this.config.editable !== false) this._openEdit(e); }}>
         ${showProgress && !e.isPast && !e.isToday ? html`<div class="row-progress" style="width:${pct}%;background:${textWhite ? `rgba(255,255,255,${pOpacity})` : c};opacity:${textWhite ? 1 : pOpacity}"></div>` : ''}
@@ -1451,9 +1500,9 @@ class CountdownCard extends FormMixin(LitElement) {
           <ha-icon .icon=${iconId}></ha-icon>
         </div>
         <div class="det">
-          <div class="nm">${e.name}</div>
+          <div class="nm" style="font-size:${titleFontSize}px">${e.name}</div>
           ${this.config.show_date !== false ? html`
-            <div class="dt">${this._fmt(e.originalDate)}</div>
+            <div class="dt" style="font-size:${dateFontSize}px">${this._fmt(e.originalDate)}</div>
             ${e.recurring && (e.yearsAtTarget > 0 || e.yearsElapsed > 0) ? html`
               <div class="dt since">${e.yearsAtTarget > 0
                 ? `${this._t('turns', 'turns')} ${e.yearsAtTarget}`
@@ -1579,15 +1628,21 @@ class CountdownCard extends FormMixin(LitElement) {
       .det { flex: 1; min-width: 0; }
       .nm {
         font-weight: 500; font-size: .95em; color: var(--t1);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
       }
       .row.rs-solid .nm { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
       .row.rs-solid .dt { color: rgba(255,255,255,.8); }
       .row.rs-solid .cv { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
       .row.rs-solid .cl, .row.rs-solid .timed-days-label, .row.rs-solid .timed-unit { color: rgba(255,255,255,.8); }
       .row.rs-solid .timed-clock { color: #fff; }
-      .dt { font-size: .78em; color: var(--t2); margin-top: 2px; }
+      .dt { font-size: .78em; color: var(--t2); margin-top: 2px; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
       .dt.since { font-style: italic; }
+      .row.has-background-image .nm, .row.has-background-image .dt,
+      .row.has-background-image .cv, .row.has-background-image .cl,
+      .row.has-background-image .timed-days-label, .row.has-background-image .timed-unit,
+      .row.has-background-image .timed-clock, .row.has-background-image .waze-row {
+        color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55);
+      }
 
       /* Waze travel time */
       .waze-row {
@@ -1658,7 +1713,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       _config: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -1833,6 +1888,19 @@ class CountdownCardEditor extends FormMixin(LitElement) {
           </label>
         </div>
 
+        <div class="fld">
+          <label>Event title font size (${this._config.title_font_size ?? 15}px)</label>
+          <input type="range" min="11" max="30" step="1"
+                 .value=${String(this._config.title_font_size ?? 15)}
+                 @input=${(e) => this._setOption('title_font_size', Number(e.target.value))}>
+        </div>
+        <div class="fld">
+          <label>Event date font size (${this._config.date_font_size ?? 12}px)</label>
+          <input type="range" min="9" max="22" step="1"
+                 .value=${String(this._config.date_font_size ?? 12)}
+                 @input=${(e) => this._setOption('date_font_size', Number(e.target.value))}>
+        </div>
+
         <div class="fld row">
           <label>Show add button</label>
           <label class="sw">
@@ -1958,12 +2026,13 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       .editor { padding: 0; }
       .fld { margin-bottom: 12px; }
       .fld label { display: block; font-size: .82em; font-weight: 600; color: var(--t2); margin-bottom: 4px; }
-      .fld input[type="text"], .fld input[type="number"] {
+      .fld input[type="text"], .fld input[type="number"], .fld input[type="range"] {
         width: 100%; padding: 8px 12px; border: 1px solid var(--brd);
         border-radius: 8px; font-size: .95em; background: var(--sf);
         color: var(--t1); font-family: inherit; box-sizing: border-box;
       }
       .fld.row { display: flex; align-items: center; justify-content: space-between; }
+      .fld input[type="range"] { width: 100%; accent-color: var(--a); }
       .fld select {
         width: 100%; padding: 8px 12px; border: 1px solid var(--brd);
         border-radius: 8px; font-size: .95em; background: var(--sf);
