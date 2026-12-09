@@ -616,6 +616,7 @@ class CountdownCard extends FormMixin(LitElement) {
     return {
       config: {}, _tick: { state: true }, _activeIndex: { state: true },
       _swipeOffset: { state: true }, _swipeDirection: { state: true }, _swipeAnimation: { state: true },
+      _transitionState: { state: true },
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
@@ -637,6 +638,9 @@ class CountdownCard extends FormMixin(LitElement) {
     this._swipeOffset = 0;
     this._swipeDirection = 0;
     this._swipeAnimation = 0;
+    this._transitionState = null;
+    this._transitionSequence = 0;
+    this._transitionTimer = null;
     this._pointerStart = null;
     this._suppressSwipeClick = false;
     this._rotationTimer = null;
@@ -681,6 +685,9 @@ class CountdownCard extends FormMixin(LitElement) {
     if (!cfg.card_id) {
       cfg.card_id = `cc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     }
+    clearTimeout(this._transitionTimer);
+    this._transitionTimer = null;
+    this._transitionState = null;
     this.config = cfg;
     this._activeIndex = 0;
     this._refreshCalendars();
@@ -757,6 +764,9 @@ class CountdownCard extends FormMixin(LitElement) {
     clearInterval(this._timer);
     clearInterval(this._rotationTimer);
     this._rotationTimer = null;
+    clearTimeout(this._transitionTimer);
+    this._transitionTimer = null;
+    this._transitionState = null;
   }
 
   updated(changedProperties) {
@@ -777,16 +787,61 @@ class CountdownCard extends FormMixin(LitElement) {
     }, delay);
   }
 
-  _advanceEvent(direction, count = this._processEvents().length) {
-    if (count < 2) return;
+  _prefersReducedMotion() {
+    return typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+  }
+
+  _advanceEvent(direction, count = this._processEvents().length, dragOffset = 0) {
+    if (count < 2 || this._transitionState) return;
+
     this._swipeDirection = direction < 0 ? -1 : 1;
     this._swipeAnimation++;
-    this._activeIndex = (this._activeIndex + this._swipeDirection + count) % count;
+    const fromIndex = ((this._activeIndex % count) + count) % count;
+    const toIndex = (fromIndex + this._swipeDirection + count) % count;
+    this._swipeOffset = 0;
+
+    // Match Simple Swipe Card's two basic effects: instant or a horizontal slide.
+    if (this.config?.swipe_effect === 'instant' || this._prefersReducedMotion()) {
+      this._activeIndex = toIndex;
+      return;
+    }
+
+    const width = this.shadowRoot?.querySelector('.single-swipe')?.getBoundingClientRect().width || 0;
+    const startOffset = width
+      ? Math.max(-width, Math.min(width, Number(dragOffset) || 0))
+      : (Number(dragOffset) || 0);
+    const token = ++this._transitionSequence;
+
+    this._transitionState = {
+      fromIndex,
+      toIndex,
+      direction: this._swipeDirection,
+      startOffset,
+      token,
+    };
+
+    clearTimeout(this._transitionTimer);
+    this._transitionTimer = setTimeout(() => this._finishTransition(token), 420);
+  }
+
+  _finishTransition(token) {
+    const transition = this._transitionState;
+    if (!transition || (token != null && transition.token !== token)) return;
+    clearTimeout(this._transitionTimer);
+    this._transitionTimer = null;
+    this._activeIndex = transition.toIndex;
+    this._transitionState = null;
     this._swipeOffset = 0;
   }
 
+  _onSwipeAnimationEnd(ev) {
+    if (ev.target !== ev.currentTarget) return;
+    this._finishTransition();
+  }
+
   _onSwipeStart(ev) {
-    if (this._processEvents().length < 2) return;
+    if (this._transitionState || this._processEvents().length < 2) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     this._pointerStart = {
       id: ev.pointerId, x: ev.clientX, y: ev.clientY,
@@ -819,7 +874,7 @@ class CountdownCard extends FormMixin(LitElement) {
     const threshold = Math.max(36, Math.min(90, width * 0.18));
     if (p.horizontal && Math.abs(dx) >= threshold) {
       this._suppressSwipeClick = true;
-      this._advanceEvent(dx < 0 ? 1 : -1);
+      this._advanceEvent(dx < 0 ? 1 : -1, undefined, dx);
       setTimeout(() => { this._suppressSwipeClick = false; }, 400);
     }
     this._swipeOffset = 0;
@@ -1285,10 +1340,30 @@ class CountdownCard extends FormMixin(LitElement) {
                    @pointercancel=${this._onSwipeCancel}
                    @lostpointercapture=${this._onSwipeCancel}
                    @keydown=${this._onSwipeKeydown}>
-                <div class="single-swipe-inner ${this._swipeDirection > 0 ? `swipe-next-${this._swipeAnimation % 2}` : this._swipeDirection < 0 ? `swipe-prev-${this._swipeAnimation % 2}` : ''}"
-                     style="transform:translateX(${this._swipeOffset}px)">
-                  ${this._row(current)}
-                </div>
+                ${this._transitionState && events.length > 1 ? (() => {
+                  const transition = this._transitionState;
+                  const previous = events[transition.fromIndex] || current;
+                  const next = events[transition.toIndex] || current;
+                  const isNext = transition.direction > 0;
+                  const startBase = isNext ? '0%' : '-50%';
+                  return html`
+                    <div class="single-swipe-track is-transition ${isNext ? 'swipe-next' : 'swipe-prev'}"
+                         style="--swipe-start:calc(${startBase} + ${transition.startOffset}px)"
+                         @animationend=${this._onSwipeAnimationEnd}>
+                      ${isNext ? html`
+                        <div class="single-swipe-slide">${this._row(previous)}</div>
+                        <div class="single-swipe-slide">${this._row(next)}</div>
+                      ` : html`
+                        <div class="single-swipe-slide">${this._row(next)}</div>
+                        <div class="single-swipe-slide">${this._row(previous)}</div>
+                      `}
+                    </div>
+                  `;
+                })() : html`
+                  <div class="single-swipe-track is-current" style="--swipe-offset:${this._swipeOffset}px">
+                    <div class="single-swipe-slide">${this._row(current)}</div>
+                  </div>
+                `}
               </div>
             `}
         </div>
@@ -1384,13 +1459,23 @@ class CountdownCard extends FormMixin(LitElement) {
       .hdr { padding: 16px 16px 8px; font-size: 1.2em; font-weight: 500; color: var(--t1); }
       .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
       .single-swipe { overflow: hidden; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
-      .single-swipe-inner { will-change: transform; }
-      .single-swipe-inner.swipe-next-0, .single-swipe-inner.swipe-next-1 { animation: count-swipe-next .24s ease-out; }
-      .single-swipe-inner.swipe-prev-0, .single-swipe-inner.swipe-prev-1 { animation: count-swipe-prev .24s ease-out; }
-      @keyframes count-swipe-next { from { opacity: .55; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
-      @keyframes count-swipe-prev { from { opacity: .55; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
-      @media (prefers-reduced-motion: reduce) {
-        .single-swipe-inner.swipe-next-0, .single-swipe-inner.swipe-next-1, .single-swipe-inner.swipe-prev-0, .single-swipe-inner.swipe-prev-1 { animation: none; }
+      .single-swipe-track { display: flex; will-change: transform; }
+      .single-swipe-track.is-current { width: 100%; transform: translateX(var(--swipe-offset, 0px)); }
+      .single-swipe-track.is-transition {
+        width: 200%; animation-duration: .3s; animation-timing-function: ease-out;
+        animation-fill-mode: both;
+      }
+      .single-swipe-track.is-transition.swipe-next { animation-name: count-swipe-next; }
+      .single-swipe-track.is-transition.swipe-prev { animation-name: count-swipe-prev; }
+      .single-swipe-slide { flex: 0 0 100%; width: 100%; min-width: 0; }
+      .single-swipe-track.is-transition .single-swipe-slide { flex-basis: 50%; width: 50%; }
+      @keyframes count-swipe-next {
+        from { transform: translateX(var(--swipe-start, 0px)); }
+        to { transform: translateX(-50%); }
+      }
+      @keyframes count-swipe-prev {
+        from { transform: translateX(var(--swipe-start, -50%)); }
+        to { transform: translateX(0); }
       }
       .divider {
         padding: 12px 0 4px; font-size: .75em; font-weight: 600;
@@ -1620,6 +1705,16 @@ class CountdownCardEditor extends FormMixin(LitElement) {
             </div>
           ` : nothing}
         `}
+
+        <div class="fld">
+          <label>Transition effect</label>
+          <div class="tg tg-wrap">
+            <button class="tb ${(this._config.swipe_effect || 'slide') === 'instant' ? 'on' : ''}"
+                    @click=${() => { this._config = { ...this._config, swipe_effect: 'instant' }; this._fire(); }}>Instant</button>
+            <button class="tb ${(this._config.swipe_effect || 'slide') === 'slide' ? 'on' : ''}"
+                    @click=${() => { this._config = { ...this._config, swipe_effect: 'slide' }; this._fire(); }}>Swipe</button>
+          </div>
+        </div>
 
         <div class="fld row">
           <label>Show past events</label>
