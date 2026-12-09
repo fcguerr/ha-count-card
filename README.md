@@ -17,7 +17,7 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 ## Features
 
 - **Colored row backgrounds** — each event gets a vibrant full-width colored row
-- **Countdown & count-up** — see days left or days since an event
+- **Countdown & count-up** — see Dias Restantes or days since an event
 - **Tap to cycle format** — tap the number to switch between days, weeks, months, years, and detailed breakdown (2y 3m 14d)
 - **Add events directly from the card** — tap the + button, no need to edit YAML
 - **Edit & delete** — tap any event to modify or remove it
@@ -56,10 +56,7 @@ If it is not already added:
 3. Install **HA Countdown** and reload the Home Assistant page.
 4. Add **HA Countdown** or **HA Countdown Timer** to your dashboard.
 
-Both cards are bundled in `countdown-card.js`. The fork uses the unique Lovelace types `custom:ha-countdown` and
-`custom:ha-countdown-timer` so it can coexist with the original project.
-Existing cards using the original `custom:countdown-card` type remain on the
-original integration; change the type to `custom:ha-countdown` to use this fork.
+Both cards are bundled in `countdown-card.js`. The Lovelace card types are `custom:ha-countdown` and `custom:ha-countdown-timer`.
 
 For YAML-managed resources, use:
 `/hacsfiles/ha-countdown/countdown-card.js` (or the resource URL shown by HACS).
