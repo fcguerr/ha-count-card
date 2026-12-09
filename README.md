@@ -1,4 +1,4 @@
-# HA Count Card & Timer for Home Assistant
+# HA Countdown for Home Assistant
 
 [![HACS Custom Repository](https://img.shields.io/badge/HACS-Custom%20Repository-blue.svg)](https://hacs.xyz/)
 
@@ -45,28 +45,28 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 
 ### HACS (Custom Repository)
 
-This is an independent fork and is **not** part of the original project's default HACS catalog.
+HA Countdown is a standalone Home Assistant custom card.
 
-[Open HA Count Card in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=fcguerr&repository=ha-count-card&category=plugin).
+[Open HA Countdown in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=fcguerr&repository=ha-countdown&category=plugin).
 
 If it is not already added:
 
 1. Open **HACS → ⋮ → Custom repositories**.
-2. Add `https://github.com/fcguerr/ha-count-card` and select **Dashboard** as the category.
-3. Install **HA Count Card & Timer** and reload the Home Assistant page.
-4. Add **HA Count Card** or **HA Count Timer Card** to your dashboard.
+2. Add `https://github.com/fcguerr/ha-countdown` and select **Dashboard** as the category.
+3. Install **HA Countdown** and reload the Home Assistant page.
+4. Add **HA Countdown** or **HA Countdown Timer** to your dashboard.
 
-Both cards are bundled in `countdown-card.js`. The fork uses the unique Lovelace types `custom:ha-count-card` and
-`custom:ha-count-timer-card` so it can coexist with the original project.
+Both cards are bundled in `countdown-card.js`. The fork uses the unique Lovelace types `custom:ha-countdown` and
+`custom:ha-countdown-timer` so it can coexist with the original project.
 Existing cards using the original `custom:countdown-card` type remain on the
-original integration; change the type to `custom:ha-count-card` to use this fork.
+original integration; change the type to `custom:ha-countdown` to use this fork.
 
 For YAML-managed resources, use:
-`/hacsfiles/ha-count-card/countdown-card.js` (or the resource URL shown by HACS).
+`/hacsfiles/ha-countdown/countdown-card.js` (or the resource URL shown by HACS).
 
 ### Manual
 
-1. Download [`countdown-card.js`](https://raw.githubusercontent.com/fcguerr/ha-count-card/main/countdown-card.js) from the `main` branch.
+1. Download [`countdown-card.js`](https://raw.githubusercontent.com/fcguerr/ha-countdown/main/countdown-card.js) from the `main` branch.
 2. Copy it to your `config/www/` folder.
 3. Go to **Settings → Dashboards → Resources → Add Resource**.
    - URL: `/local/countdown-card.js`
@@ -85,7 +85,7 @@ Tap any existing event to edit or delete it.
 ### YAML configuration
 
 ```yaml
-type: custom:ha-count-card
+type: custom:ha-countdown
 title: My Events
 show_past: true
 show_add: true             # set false to hide the + New Countdown button
@@ -288,7 +288,7 @@ Tap the number on the right side of any event to cycle through display formats:
 
 | # | Format | Example |
 |---|--------|---------|
-| 1 | Days | 107 days left |
+| 1 | Days | 107 Dias Restantes |
 | 2 | Weeks | 15.3 weeks left |
 | 3 | Months | 3 months left |
 | 4 | Years | 2 years left |
@@ -303,7 +303,7 @@ The package also includes a **Countdown Timer Card** — a quick-start timer you
 ### Usage
 
 ```yaml
-type: custom:ha-count-timer-card
+type: custom:ha-countdown-timer
 title: Timers
 ```
 
@@ -329,8 +329,8 @@ That's it! Add timers directly from the card UI:
 ## Development
 
 ```bash
-git clone https://github.com/fcguerr/ha-count-card.git
-cd ha-count-card
+git clone https://github.com/fcguerr/ha-countdown.git
+cd ha-countdown
 npm install
 npm run build       # build once
 npm run watch       # rebuild on changes
