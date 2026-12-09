@@ -1050,7 +1050,27 @@ class CountdownCard extends FormMixin(LitElement) {
 
   // ── Translation helper ──────────────────────────────────────────
   _t(key, fallback) {
-    return (this.config.strings && this.config.strings[key]) || fallback;
+    const custom = this.config?.strings?.[key];
+    if (custom != null && custom !== '') return custom;
+    const configured = this.config?.language || 'auto';
+    const locale = configured === 'auto'
+      ? (this._hass?.locale?.language || navigator.language || 'en')
+      : configured;
+    const pt = String(locale).toLowerCase().startsWith('pt');
+    const translations = pt ? {
+      today: 'Hoje!', left: 'restantes', ago: 'atrás',
+      day: 'dia', days: 'dias', weeks: 'semanas',
+      month: 'mês', months: 'meses', year: 'ano', years: 'anos',
+      turns: 'há', upcoming: 'Próximos', past: 'Passados',
+      today_label: 'hoje',
+    } : {
+      today: 'Today!', left: 'left', ago: 'ago',
+      day: 'day', days: 'days', weeks: 'weeks',
+      month: 'month', months: 'months', year: 'year', years: 'years',
+      turns: 'years ago', upcoming: 'Upcoming', past: 'Past',
+      today_label: 'today',
+    };
+    return translations[key] ?? fallback;
   }
 
   // ── Format cycling ──────────────────────────────────────────────
@@ -1166,7 +1186,7 @@ class CountdownCard extends FormMixin(LitElement) {
 
   _lbl(e) {
     if (e.isToday) return this._t('today', 'Today!');
-    if (e.hasTime && e.absDiff < 1 && !e.isPast) return this._t('left', 'Dias Restantes');
+    if (e.hasTime && e.absDiff < 1 && !e.isPast) return this._t('left', 'left');
     const fmt = this._getFormat(e);
     const suffix = e.isPast ? this._t('ago', 'ago') : this._t('left', 'left');
     switch (fmt) {
@@ -1680,6 +1700,18 @@ class CountdownCardEditor extends FormMixin(LitElement) {
     this._fire();
   }
 
+  _setOption(key, value) {
+    this._config = { ...this._config, [key]: value };
+    this._fire();
+  }
+
+  _setString(key, value) {
+    const strings = { ...(this._config.strings || {}) };
+    if (value === '') delete strings[key];
+    else strings[key] = value;
+    this._setOption('strings', strings);
+  }
+
   render() {
     if (!this._config) return html``;
     const evts = this._config.events || [];
@@ -1820,6 +1852,43 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                  @input=${(e) => { this._config = { ...this._config, date_format: e.target.value || undefined }; this._fire(); }}>
         </div>
 
+        <div class="fld row">
+          <label>Allow editing events on the card</label>
+          <label class="sw">
+            <input type="checkbox" .checked=${this._config.editable !== false}
+                   @change=${(e) => this._setOption('editable', e.target.checked)}>
+            <span class="sl"></span>
+          </label>
+        </div>
+
+        <div class="sec">Language &amp; labels</div>
+        <div class="fld">
+          <label>Card language</label>
+          <select .value=${this._config.language || 'auto'}
+                  @change=${(e) => this._setOption('language', e.target.value)}>
+            <option value="auto">Automatic (Home Assistant language)</option>
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <p class="note">Choose automatic language detection or force Portuguese/English. Custom labels below override the selected language.</p>
+        <div class="label-grid">
+          ${[
+            ['today','Today! / Hoje!'], ['left','Left / Restantes'], ['ago','Ago / Atrás'],
+            ['day','Day / Dia'], ['days','Days / Dias'], ['weeks','Weeks / Semanas'],
+            ['month','Month / Mês'], ['months','Months / Meses'], ['year','Year / Ano'],
+            ['years','Years / Anos'], ['turns','Years ago / Há'], ['upcoming','Upcoming / Próximos'],
+            ['past','Past / Passados'], ['today_label','Today / Hoje'],
+          ].map(([key, label]) => html`
+            <div class="fld">
+              <label>${label}</label>
+              <input type="text" .value=${this._config.strings?.[key] || ''}
+                     placeholder="Automatic"
+                     @change=${(e) => this._setString(key, e.target.value)}>
+            </div>
+          `)}
+        </div>
+
         <div class="sec">Events (${evts.length})</div>
         <div class="evl">
           ${evts.map((ev, i) => html`
@@ -1875,6 +1944,14 @@ class CountdownCardEditor extends FormMixin(LitElement) {
         color: var(--t1); font-family: inherit; box-sizing: border-box;
       }
       .fld.row { display: flex; align-items: center; justify-content: space-between; }
+      .fld select {
+        width: 100%; padding: 8px 12px; border: 1px solid var(--brd);
+        border-radius: 8px; font-size: .95em; background: var(--sf);
+        color: var(--t1); font-family: inherit; box-sizing: border-box;
+      }
+      .label-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+      .note { font-size: .8em; color: var(--t2); margin: 4px 0 12px; }
+
       .sw { position: relative; width: 44px; height: 24px; display: inline-block; }
       .sw input { opacity: 0; width: 0; height: 0; }
       .sl { position: absolute; inset: 0; background: #ccc; border-radius: 24px; cursor: pointer; transition: .3s; }
