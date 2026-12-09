@@ -26,6 +26,7 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 - **Visual editor** — full GUI editor in HA edit mode (calendar picker, icon picker, color picker)
 - **Year/month picker** — navigate the calendar quickly
 - **Swipe-only event display** — show one event at a time in the existing event-row design; automatically rotate through the events and swipe manually on touchscreens, mouse, or stylus
+- **Transition effects** — choose an immediate change or a smooth horizontal slide between events
 - **Material Design icons** — any `mdi:` icon from the [MDI library](https://pictogrammers.com/library/mdi/), with presets and a searchable Home Assistant picker (or free-text entry when the picker is unavailable)
 - **"X years ago" display** — recurring events show years elapsed (e.g. "36 years ago" for birthdays)
 - **Time support** — countdown to a specific hour (e.g. "7h 25m left")
@@ -92,6 +93,7 @@ show_date: true            # set false to hide the date line under event names
 show_progress: false       # set true to show progress bar on upcoming events
 auto_rotate: true           # automatically advance through the events
 rotate_interval: 10         # seconds between events (1–3600)
+swipe_effect: slide         # slide | instant
 progress_mode: drain       # drain (shrinks) or fill (grows as event approaches)
 progress_opacity: 0.15     # progress bar opacity (0.05 to 0.6)
 date_format: DD/MM/YYYY    # custom date format (leave empty for auto)
@@ -142,6 +144,7 @@ events:
 | `show_progress` | boolean | `false` | Show a progress bar on upcoming event rows |
 | `auto_rotate` | boolean | `true` | Automatically advance to the next event |
 | `rotate_interval` | number | `10` | Seconds between events (1–3600) |
+| `swipe_effect` | string | `slide` | Transition between events: `slide` (smooth horizontal swipe) or `instant` (no animation) |
 | `progress_mode` | string | `drain` | Progress bar mode: `drain` (shrinks) or `fill` (grows) |
 | `progress_opacity` | number | `0.15` | Progress bar opacity (`0.05` to `0.6`) |
 | `editable` | boolean | `true` | Allow adding/editing events from the card. Set `false` for read-only |
