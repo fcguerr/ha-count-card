@@ -766,7 +766,7 @@ class CountdownCard extends FormMixin(LitElement) {
   _syncRotationTimer() {
     clearInterval(this._rotationTimer);
     this._rotationTimer = null;
-    if (!this.isConnected || this.config?.display_mode !== 'single' || this.config?.auto_rotate === false) return;
+    if (!this.isConnected || this.config?.auto_rotate === false) return;
     const seconds = Number(this.config?.rotate_interval ?? 10);
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     const delay = Math.max(1000, Math.min(3600000, seconds * 1000));
@@ -786,7 +786,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   _onSwipeStart(ev) {
-    if (this.config?.display_mode !== 'single' || this._processEvents().length < 2) return;
+    if (this._processEvents().length < 2) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     this._pointerStart = {
       id: ev.pointerId, x: ev.clientX, y: ev.clientY,
@@ -834,7 +834,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   _onSwipeKeydown(ev) {
-    if (this.config?.display_mode !== 'single') return;
+    
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
     ev.preventDefault();
     this._advanceEvent(ev.key === 'ArrowLeft' ? -1 : 1);
@@ -1271,8 +1271,8 @@ class CountdownCard extends FormMixin(LitElement) {
     const up = evts.filter(e => !e.isPast);
     const past = evts.filter(e => e.isPast);
     const sp = this.config.show_past !== false;
-    const single = this.config.display_mode === 'single';
-    const current = single ? this._currentEvent(evts) : null;
+    const single = true;
+    const current = this._currentEvent(evts);
 
     return html`
       <ha-card>
@@ -1502,9 +1502,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   getCardSize() {
-    if (this.config?.display_mode === 'single') return 2;
-    const n = this.config?.events?.length || 0;
-    return Math.ceil(n * 1.2) + 2;
+    return 2;
   }
 }
 
@@ -1620,17 +1618,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
         </div>
         ` : ''}
 
-        <div class="fld">
-          <label>Event display</label>
-          <div class="tg tg-wrap">
-            ${['list', 'single'].map(v => html`
-              <button class="tb ${(this._config.display_mode || 'list') === v ? 'on' : ''}"
-                      @click=${() => { this._config = { ...this._config, display_mode: v }; this._fire(); }}>${v === 'list' ? 'List' : 'Single event'}</button>
-            `)}
-          </div>
-        </div>
-
-        ${this._config.display_mode === 'single' ? html`
+        ${html`
           <div class="fld row">
             <label>Auto-rotate events</label>
             <label class="sw">
@@ -1647,7 +1635,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                      @change=${(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n > 0) { this._config = { ...this._config, rotate_interval: Math.min(3600, Math.max(1, n)) }; this._fire(); } }}>
             </div>
           ` : nothing}
-        ` : nothing}
+        `}
 
         <div class="fld row">
           <label>Show past events</label>
