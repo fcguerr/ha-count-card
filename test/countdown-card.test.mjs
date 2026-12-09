@@ -167,7 +167,7 @@ test('countdown card renders one swipeable event row and no event list', () => {
     _showForm: false,
     _processEvents: () => [{ name: 'A' }, { name: 'B' }],
     _currentEvent: () => ({ name: 'A' }),
-    _row: () => ({ strings: ['<div class="row">event</div>'], values: [] }),
+    _row: () => 'event',
     _swipeDirection: 0,
     _swipeAnimation: 0,
     _swipeOffset: 0,
