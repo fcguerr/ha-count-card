@@ -291,3 +291,17 @@ test('visual editor render exposes language and custom label controls', () => {
   assert.match(markup, /Allow editing events on the card/);
 });
 
+
+
+test('event editor offers a native custom color picker alongside presets', () => {
+  const editor = Object.assign(Object.create(elements.get('ha-countdown-editor').prototype), {
+    _formName: 'Test', _formIcon: 'calendar', _formColor: '#123456',
+    _formCalendar: '', _formMatch: '', _formHour: '', _formMinute: '',
+    _formRecurring: 'never', _formInterval: 1, _formWaze: '',
+    _calY: 2026, _calM: 0, _calD: 1, _calView: 'days',
+  });
+  const template = editor._renderFormBody(false, () => {}, () => {}, () => {});
+  const markup = template.strings.join('');
+  assert.match(markup, /type="color"/);
+  assert.match(markup, /Choose a custom color/);
+});
