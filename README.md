@@ -7,6 +7,7 @@ A native-looking event countdown card for Home Assistant. Create and manage even
 ## Features
 
 - Countdown and count-up in days, weeks, months, years or detailed format.
+- Live `HH:MM:SS` countdown for events with a configured time; date-only events keep the day-based display.
 - Automatic rotation and manual swipe, with configurable direction and transition.
 - Add, edit and delete events directly in the card; changes are saved in the dashboard configuration.
 - Daily, weekly, monthly and yearly recurring events.
