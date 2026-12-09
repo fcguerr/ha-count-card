@@ -1331,7 +1331,7 @@ class CountdownCard extends FormMixin(LitElement) {
       <ha-card>
         ${this.config.title !== false
           ? html`<div class="hdr">${this.config.title || 'Countdowns'}</div>` : ''}
-        <div class="list">
+        <div class="list ${events.length > 0 ? 'single-event-list' : ''}">
           ${events.length === 0
             ? html`<div class="empty">No events yet — tap + to add one!</div>`
             : html`
@@ -1463,6 +1463,9 @@ class CountdownCard extends FormMixin(LitElement) {
       ha-card { overflow: visible; position: relative; min-height: 100%; }
       .hdr { padding: 16px 16px 8px; font-size: 1.2em; font-weight: 500; color: var(--t1); }
       .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      /* The single-event swipe card uses the full inner width of ha-card. */
+      .list.single-event-list { padding-left: 0; padding-right: 0; }
+      .single-swipe { width: 100%; min-width: 0; }
       .single-swipe { overflow: hidden; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
       .single-swipe-track { display: flex; will-change: transform; }
       .single-swipe-track.is-current { width: 100%; transform: translateX(var(--swipe-offset, 0px)); }
