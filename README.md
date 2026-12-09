@@ -12,7 +12,7 @@ A native-looking event countdown card for Home Assistant. Create and manage even
 - Add, edit and delete events directly in the card; changes are saved in the dashboard configuration.
 - Daily, weekly, monthly and yearly recurring events.
 - Home Assistant calendar events and Waze Travel Time sensors.
-- Custom colors, Material Design icons, date formats and Portuguese/English localization.
+- Custom colors or per-event background images, adjustable event title/date font sizes, Material Design icons, date formats and Portuguese/English localization.
 - Optional progress bar and solid, soft or minimal row styles.
 
 ## Installation
@@ -53,7 +53,7 @@ events:
     recurring: yearly
 ```
 
-Events can also be created and managed directly in the card. The visual editor exposes the main settings, including language, rotation, swipe, transitions, appearance and progress options.
+Events can also be created and managed directly in the card. The visual editor exposes the main settings, including language, rotation, swipe, transitions, appearance, progress options and independent event title/date font sizes. Event backgrounds can be uploaded individually; images are resized and stored with the dashboard configuration.
 
 ## Card options
 
@@ -86,6 +86,7 @@ Events can also be created and managed directly in the card. The visual editor e
 | `date` | `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` |
 | `icon` | Material Design Icon name; defaults to `calendar` |
 | `color` | Hex color, e.g. `#C62828` |
+| `background_image` | Optional per-event image (data URL, normally created by the visual editor) |
 | `recurring` | `daily`, `weekly`, `monthly` or `yearly` |
 | `interval` | Repeat every N periods; defaults to 1 |
 | `calendar_entity` | Home Assistant calendar entity |
