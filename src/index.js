@@ -1,3 +1,2 @@
-// Single entry point — bundles both cards into one file for HACS
+// Single entry point for the HA Countdown card.
 export * from './countdown-card.js';
-export * from './countdown-timer-card.js';
