@@ -351,3 +351,16 @@ test('event form exposes image upload and removal controls', () => {
   assert.match(markup, /type="file"/);
   assert.match(markup, /Upload event background image/);
 });
+
+
+test('event list shows a small image indicator only for events with a background image', () => {
+  const editor = Object.assign(Object.create(elements.get('ha-countdown-editor').prototype), {
+    _config: { events: [
+      { name: 'With image', background_image: 'data:image/jpeg;base64,abc' },
+      { name: 'Without image' },
+    ] },
+  });
+  const markup = editor.render().strings.join('');
+  assert.match(markup, /mdi:image-outline/);
+  assert.match(markup, /Has background image/);
+});
