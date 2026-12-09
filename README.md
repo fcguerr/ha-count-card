@@ -2,7 +2,7 @@
 
 [![HACS Custom Repository](https://img.shields.io/badge/HACS-Custom%20Repository-blue.svg)](https://hacs.xyz/)
 
-A native-looking countdown and timer card for Home Assistant. Create and manage events directly from your dashboard, without editing YAML.
+A native-looking event countdown card for Home Assistant. Create and manage events directly from your dashboard, without editing YAML.
 
 ## Features
 
@@ -13,7 +13,6 @@ A native-looking countdown and timer card for Home Assistant. Create and manage 
 - Home Assistant calendar events and Waze Travel Time sensors.
 - Custom colors, Material Design icons, date formats and Portuguese/English localization.
 - Optional progress bar and solid, soft or minimal row styles.
-- Separate timer card with presets, custom durations and persistent timers.
 
 ## Installation
 
@@ -23,11 +22,9 @@ A native-looking countdown and timer card for Home Assistant. Create and manage 
 
 Alternatively, add `https://github.com/fcguerr/ha-countdown` under **HACS → ⋮ → Custom repositories**, select **Dashboard**, and install **HA Countdown**.
 
-Both cards are included in the same JavaScript resource:
+The card type is `custom:ha-countdown`.
 
-- Countdown: `custom:ha-countdown`
-- Timer: `custom:ha-countdown-timer`
-- Resource: `/hacsfiles/ha-countdown/countdown-card.js`
+Resource: `/hacsfiles/ha-countdown/countdown-card.js`
 
 ### Manual
 
@@ -133,17 +130,6 @@ Examples: `DD/MM/YYYY`, `D MMM YYYY`, `YYYY-MM-DD`. Leave `date_format` empty to
 
 The card follows Home Assistant's language by default. Set `language: pt` or `language: en` to override it. Custom labels can optionally be defined through the `strings` YAML option.
 
-## Timer card
-
-Add the timer card with:
-
-```yaml
-type: custom:ha-countdown-timer
-title: Timers
-```
-
-Create timers using preset or custom durations. Each timer supports play, pause, reset, color selection and editing. Timers persist across browser reloads.
-
 ## Development
 
 ```bash
@@ -154,7 +140,7 @@ npm run build
 node --test
 ```
 
-The build output is `dist/countdown-card.js` and includes both cards.
+The build output is `dist/countdown-card.js`.
 
 ## Credits
 
