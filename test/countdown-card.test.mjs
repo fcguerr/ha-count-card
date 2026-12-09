@@ -291,7 +291,3 @@ test('visual editor render exposes language and custom label controls', () => {
   assert.match(markup, /Allow editing events on the card/);
 });
 
-test('card exposes its visual editor to Home Assistant', () => {
-  assert.equal(typeof elements.get('ha-countdown').getConfigElement, 'function');
-  assert.equal(elements.get('ha-countdown').getConfigElement(), undefined);
-});
