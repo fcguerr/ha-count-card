@@ -1,8 +1,8 @@
 # PROJECT_CONTEXT
 
 Project: HACountdown
-Goal: Develop and maintain the `ha-countdown-card` custom Lovelace card for Home Assistant (countdown + timer + Waze travel time).
-Repository: https://github.com/semichcsc-byte/ha-countdown-card
+Goal: Develop and maintain the `ha-countdown` custom Lovelace card for Home Assistant (countdown + timer + Waze travel time).
+Repository: https://github.com/semichcsc-byte/ha-countdown
 Preferred MCPs: personal.github
 Daily-only actions: read/search/list/summarize repo, build (`npm run build`), local test via `test.html`
 Elevated actions allowed: commit and push to own repo (with explicit confirmation phrase), publish releases (with explicit confirmation phrase)
