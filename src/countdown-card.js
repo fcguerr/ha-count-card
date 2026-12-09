@@ -651,7 +651,7 @@ class CountdownCard extends FormMixin(LitElement) {
   }
 
   static getConfigElement() {
-    return document.createElement('ha-count-card-editor');
+    return document.createElement('ha-countdown-editor');
   }
 
   static getStubConfig() {
@@ -1166,7 +1166,7 @@ class CountdownCard extends FormMixin(LitElement) {
 
   _lbl(e) {
     if (e.isToday) return this._t('today', 'Today!');
-    if (e.hasTime && e.absDiff < 1 && !e.isPast) return this._t('left', 'left');
+    if (e.hasTime && e.absDiff < 1 && !e.isPast) return this._t('left', 'Dias Restantes');
     const fmt = this._getFormat(e);
     const suffix = e.isPast ? this._t('ago', 'ago') : this._t('left', 'left');
     switch (fmt) {
@@ -1905,15 +1905,14 @@ class CountdownCardEditor extends FormMixin(LitElement) {
 // ═════════════════════════════════════════════════════════════════
 //  Register
 // ═════════════════════════════════════════════════════════════════
-// The fork uses unique element names so it can coexist with the original card.
-// Keep legacy aliases when the original has not already registered them.
-customElements.define('ha-count-card', CountdownCard);
-customElements.define('ha-count-card-editor', CountdownCardEditor);
+// Register the HA Countdown card and its visual editor.
+customElements.define('ha-countdown', CountdownCard);
+customElements.define('ha-countdown-editor', CountdownCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'ha-count-card',
-  name: 'HA Count Card',
+  type: 'ha-countdown',
+  name: 'HA Countdown',
   description: 'Track important events and dates with automatic single-event rotation',
   preview: true,
 });
