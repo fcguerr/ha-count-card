@@ -317,3 +317,37 @@ test('timed countdown clock resets its hours after each full day', () => {
   const event = { diffMs: (86400 + 5) * 1000 };
   assert.deepEqual(card._timedCountdown.call(card, event), { days: 1, clock: '00:00:05' });
 });
+
+
+test('event image is preserved when creating and editing an event', () => {
+  const form = Object.create(card);
+  form._resetForm();
+  form._formName = 'Christmas race';
+  form._formImage = 'data:image/jpeg;base64,abc';
+  form._calY = 2026; form._calM = 11; form._calD = 20;
+  const event = form._buildEventFromForm();
+  assert.equal(event.background_image, 'data:image/jpeg;base64,abc');
+  form._loadEventIntoForm(event);
+  assert.equal(form._formImage, 'data:image/jpeg;base64,abc');
+});
+
+test('visual editor exposes independent title and date font-size controls', () => {
+  const editor = Object.assign(Object.create(elements.get('ha-countdown-editor').prototype), {
+    _config: { events: [], language: 'auto' },
+  });
+  const markup = editor.render().strings.join('');
+  assert.match(markup, /Event title font size/);
+  assert.match(markup, /Event date font size/);
+});
+
+test('event form exposes image upload and removal controls', () => {
+  const editor = Object.assign(Object.create(elements.get('ha-countdown-editor').prototype), {
+    _formName: 'Test', _formIcon: 'calendar', _formColor: '#123456',
+    _formImage: '', _formCalendar: '', _formMatch: '', _formHour: '', _formMinute: '',
+    _formRecurring: 'never', _formInterval: 1, _formWaze: '',
+    _calY: 2026, _calM: 0, _calD: 1, _calView: 'years',
+  });
+  const markup = editor._renderFormBody(false, () => {}, () => {}, () => {}).strings.join('');
+  assert.match(markup, /type="file"/);
+  assert.match(markup, /Upload event background image/);
+});
