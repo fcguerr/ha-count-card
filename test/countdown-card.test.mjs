@@ -360,7 +360,14 @@ test('event list shows a small image indicator only for events with a background
       { name: 'Without image' },
     ] },
   });
-  const markup = editor.render().strings.join('');
+  const collectMarkup = (value) => {
+    if (Array.isArray(value)) return value.map(collectMarkup).join('');
+    if (value && Array.isArray(value.strings)) {
+      return value.strings.join('') + (value.values || []).map(collectMarkup).join('');
+    }
+    return '';
+  };
+  const markup = collectMarkup(editor.render());
   assert.match(markup, /mdi:image-outline/);
   assert.match(markup, /Has background image/);
 });
