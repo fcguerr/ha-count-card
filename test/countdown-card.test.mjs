@@ -238,3 +238,32 @@ test('HA Countdown registers both card elements and editors', () => {
   assert.equal(elements.has('countdown-timer-card'), false);
   assert.equal(elements.has('countdown-timer-card-editor'), false);
 });
+
+
+test('automatic language follows the Home Assistant locale and supports overrides', () => {
+  const translate = (language, locale, strings = {}) => card._t.call({
+    config: { language, strings },
+    _hass: { locale: { language: locale } },
+  }, 'days', 'days');
+  assert.equal(translate('auto', 'pt-PT'), 'dias');
+  assert.equal(translate('auto', 'en-GB'), 'days');
+  assert.equal(translate('pt', 'en-GB'), 'dias');
+  assert.equal(translate('en', 'pt-PT'), 'days');
+  assert.equal(translate('pt', 'pt-PT', { days: 'dias úteis' }), 'dias úteis');
+});
+
+test('visual editor updates general options and custom labels without dropping other config', () => {
+  const editor = Object.assign(Object.create(elements.get('ha-countdown-editor').prototype), {
+    _config: { title: 'Events', events: [{ name: 'A' }], row_style: 'soft' },
+    _fire() { this.fired = true; },
+  });
+  editor._setOption('language', 'pt');
+  assert.equal(editor._config.language, 'pt');
+  assert.equal(editor._config.row_style, 'soft');
+  editor._setString('days', 'dias úteis');
+  assert.equal(editor._config.strings.days, 'dias úteis');
+  assert.equal(editor._config.events.length, 1);
+  editor._setString('days', '');
+  assert.equal(editor._config.strings.days, undefined);
+  assert.equal(editor.fired, true);
+});
