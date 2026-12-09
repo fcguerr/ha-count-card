@@ -9,7 +9,6 @@ globalThis.customElements = {
   get: (name) => elements.get(name),
 };
 await import('../src/countdown-card.js');
-await import('../src/countdown-timer-card.js');
 const { _processEvents, _nextOccurrence, _onIconPicked, _renderIconField } =
   elements.get('ha-countdown').prototype;
 
@@ -228,11 +227,11 @@ test('instant transition changes the active event without creating an animation'
 });
 
 
-test('HA Countdown registers both card elements and editors', () => {
+test('HA Countdown registers the countdown card and editor', () => {
   assert.ok(elements.get('ha-countdown'));
   assert.ok(elements.get('ha-countdown-editor'));
-  assert.ok(elements.get('ha-countdown-timer'));
-  assert.ok(elements.get('ha-countdown-timer-editor'));
+  assert.equal(elements.has('ha-countdown-timer'), false);
+  assert.equal(elements.has('ha-countdown-timer-editor'), false);
   assert.equal(elements.has('countdown-card'), false);
   assert.equal(elements.has('countdown-card-editor'), false);
   assert.equal(elements.has('countdown-timer-card'), false);
@@ -304,4 +303,17 @@ test('event editor offers a native custom color picker alongside presets', () =>
   const markup = template.strings.join('');
   assert.match(markup, /type="color"/);
   assert.match(markup, /Choose a custom color/);
+});
+
+test('timed events show whole remaining days and an HH:MM:SS remainder', () => {
+  const event = { hasTime: true, isPast: false, diffMs: (11 * 86400 + 10 * 3600 + 3 * 60 + 21) * 1000 };
+  const self = Object.assign(Object.create(card), { config: { language: 'pt' } });
+  assert.deepEqual(card._timedCountdown.call(self, event), { days: 11, clock: '10:03:21' });
+  assert.equal(card._val.call(self, event), 11);
+  assert.equal(card._lbl.call(self, event), 'dias restantes');
+});
+
+test('timed countdown clock resets its hours after each full day', () => {
+  const event = { diffMs: (86400 + 5) * 1000 };
+  assert.deepEqual(card._timedCountdown.call(card, event), { days: 1, clock: '00:00:05' });
 });
