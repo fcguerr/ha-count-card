@@ -161,6 +161,23 @@ test('single-event mode handles an empty event collection', () => {
   assert.equal(card._currentEvent.call({ _activeIndex: 0 }, null), null);
 });
 
+test('countdown card renders one swipeable event row and no event list', () => {
+  const self = Object.assign(Object.create(card), {
+    config: { title: 'Events', events: [] },
+    _showForm: false,
+    _processEvents: () => [{ name: 'A' }, { name: 'B' }],
+    _currentEvent: () => ({ name: 'A' }),
+    _row: () => ({ strings: ['<div class="row">event</div>'], values: [] }),
+    _swipeDirection: 0,
+    _swipeAnimation: 0,
+    _swipeOffset: 0,
+  });
+  const result = card.render.call(self);
+  const template = result.strings.join('');
+  assert.match(template, /single-swipe/);
+  assert.doesNotMatch(template, /Upcoming|Past|divider|events\.map/);
+});
+
 
 test('fork registers unique card and timer elements without legacy-name collisions', () => {
   assert.ok(elements.get('ha-count-card'));
