@@ -23,7 +23,7 @@ This is **not** a direct copy. The codebase is written entirely from scratch for
 - **Edit & delete** — tap any event to modify or remove it
 - **Synced across devices** — events are saved to the dashboard config, visible on all devices
 - **Recurring events** — daily, weekly, monthly, or yearly, with an optional interval (e.g. every 2 weeks)
-- **Visual editor** — full GUI editor in HA edit mode (calendar picker, icon picker, color picker)
+- **Visual editor** — configure card options, language, labels, events, calendar picker, icons, and colors directly in HA edit mode
 - **Year/month picker** — navigate the calendar quickly
 - **Swipe-only event display** — show one event at a time in the existing event-row design; automatically rotate through the events and swipe manually on touchscreens, mouse, or stylus
 - **Transition effects** — choose an immediate change or a smooth horizontal slide between events
@@ -145,6 +145,7 @@ events:
 | `progress_mode` | string | `drain` | Progress bar mode: `drain` (shrinks) or `fill` (grows) |
 | `progress_opacity` | number | `0.15` | Progress bar opacity (`0.05` to `0.6`) |
 | `editable` | boolean | `true` | Allow adding/editing events from the card. Set `false` for read-only |
+| `language` | string | `auto` | Card language: `auto` (Home Assistant language), `pt`, or `en` |
 | `strings` | object | — | Override labels for localization (see below) |
 | `events` | list | required | List of events |
 
@@ -249,10 +250,13 @@ Use `soft` or `minimal` to blend better with themes like Frosted Glass.
 
 ### Localization
 
-Override any label to use your own language:
+By default, the card follows the Home Assistant language when `language: auto` (the default). You can force Portuguese with `language: pt` or English with `language: en`. The visual editor exposes these options and fields for custom labels, so YAML editing is not required.
+
+For advanced YAML configurations, you can still override any label with `strings`:
 
 ```yaml
-type: custom:countdown-card
+type: custom:ha-countdown
+language: pt
 strings:
   today: "Hoje!"
   left: "restam"
@@ -275,7 +279,7 @@ strings:
 Set `editable: false` to disable inline editing — events can only be managed via the dashboard YAML editor:
 
 ```yaml
-type: custom:countdown-card
+type: custom:ha-countdown
 editable: false
 ```
 
