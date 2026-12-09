@@ -161,6 +161,72 @@ test('single-event mode handles an empty event collection', () => {
   assert.equal(card._currentEvent.call({ _activeIndex: 0 }, null), null);
 });
 
+test('slide transition keeps both event indices until the animation finishes', () => {
+  const events = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+  const self = Object.assign(Object.create(card), {
+    config: { swipe_effect: 'slide' },
+    _activeIndex: 0,
+    _swipeDirection: 0,
+    _swipeAnimation: 0,
+    _swipeOffset: 0,
+    _transitionState: null,
+    _transitionSequence: 0,
+    _processEvents: () => events,
+  });
+
+  card._advanceEvent.call(self, 1, events.length, -72);
+  assert.equal(self._activeIndex, 0);
+  assert.deepEqual(
+    {
+      fromIndex: self._transitionState.fromIndex,
+      toIndex: self._transitionState.toIndex,
+      direction: self._transitionState.direction,
+      startOffset: self._transitionState.startOffset,
+    },
+    { fromIndex: 0, toIndex: 1, direction: 1, startOffset: -72 },
+  );
+
+  card._finishTransition.call(self, self._transitionState.token);
+  assert.equal(self._activeIndex, 1);
+  assert.equal(self._transitionState, null);
+});
+
+test('slide transition wraps backwards to the last event', () => {
+  const self = Object.assign(Object.create(card), {
+    config: { swipe_effect: 'slide' },
+    _activeIndex: 0,
+    _swipeDirection: 0,
+    _swipeAnimation: 0,
+    _swipeOffset: 0,
+    _transitionState: null,
+    _transitionSequence: 0,
+    _processEvents: () => [{ name: 'A' }, { name: 'B' }, { name: 'C' }],
+  });
+
+  card._advanceEvent.call(self, -1, 3, 64);
+  assert.equal(self._transitionState.fromIndex, 0);
+  assert.equal(self._transitionState.toIndex, 2);
+  assert.equal(self._transitionState.startOffset, 64);
+  card._finishTransition.call(self, self._transitionState.token);
+  assert.equal(self._activeIndex, 2);
+});
+
+test('instant transition changes the active event without creating an animation', () => {
+  const self = Object.assign(Object.create(card), {
+    config: { swipe_effect: 'instant' },
+    _activeIndex: 0,
+    _swipeDirection: 0,
+    _swipeAnimation: 0,
+    _swipeOffset: 0,
+    _transitionState: null,
+    _processEvents: () => [{ name: 'A' }, { name: 'B' }],
+  });
+
+  card._advanceEvent.call(self, 1, 2);
+  assert.equal(self._activeIndex, 1);
+  assert.equal(self._transitionState, null);
+});
+
 
 test('fork registers unique card and timer elements without legacy-name collisions', () => {
   assert.ok(elements.get('ha-count-card'));
