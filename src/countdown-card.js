@@ -1054,7 +1054,7 @@ class CountdownCard extends FormMixin(LitElement) {
     if (custom != null && custom !== '') return custom;
     const configured = this.config?.language || 'auto';
     const locale = configured === 'auto'
-      ? (this._hass?.locale?.language || navigator.language || 'en')
+      ? (this._hass?.language || this._hass?.locale?.language || navigator.language || 'en')
       : configured;
     const pt = String(locale).toLowerCase().startsWith('pt');
     const translations = pt ? {
