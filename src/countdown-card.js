@@ -1831,7 +1831,32 @@ class CountdownCardEditor extends FormMixin(LitElement) {
     if (!this._config) return html``;
     const rawEvents = this._config.events || [];
     const evts = rawEvents.map((event, sourceIndex) => ({ ...event, _sourceIndex: sourceIndex }));
-    if (this._config.sort_mode === 'automatic') evts.sort((a,b) => new Date((a.date || '9999-12-31').replace(' ','T')) - new Date((b.date || '9999-12-31').replace(' ','T')));
+    if (this._config.sort_mode === 'automatic') {
+      const now = new Date(); const today = new Date(now); today.setHours(0, 0, 0, 0);
+      const runtime = customElements.get('ha-countdown')?.prototype;
+      const targetFor = event => {
+        if (!event.date) return null;
+        const parts = event.date.split(' ');
+        const [y, m, d] = parts[0].split('-').map(Number);
+        const [h = 0, mi = 0] = (parts[1] || '').split(':').map(Number);
+        const original = new Date(y, m - 1, d, h, mi);
+        const { rec, interval } = getRecurrence(event);
+        return rec && runtime?._nextOccurrence
+          ? runtime._nextOccurrence(original, rec, interval, today, parts[1] ? now.getTime() : today.getTime(), h, mi)
+          : original;
+      };
+      evts.sort((a, b) => {
+        const ta = targetFor(a), tb = targetFor(b);
+        if (!ta || !tb) return ta ? -1 : tb ? 1 : 0;
+        const aPast = ta < (a.date.includes(' ') ? now : today);
+        const bPast = tb < (b.date.includes(' ') ? now : today);
+        const aToday = !a.date.includes(' ') && ta.getTime() === today.getTime();
+        const bToday = !b.date.includes(' ') && tb.getTime() === today.getTime();
+        if (aToday !== bToday) return aToday ? -1 : 1;
+        if (aPast !== bPast) return aPast ? 1 : -1;
+        return aPast ? tb - ta : ta - tb;
+      });
+    }
 
     return html`
       <div class="editor">
