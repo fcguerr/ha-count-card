@@ -87,7 +87,8 @@ const FormMixin = (Base) => class extends Base {
     this._formName = '';
     this._formIcon = 'calendar';
     this._formColor = PRESET_COLORS[0];
-    this._formImage = '';
+    this._formImage = ''; this._formImageId = '';
+    this._formTextColor = 'auto'; this._formFontFamily = 'inherit';
     this._formType = 'event';
     this._formRecurring = 'never';
     this._formInterval = 1;
@@ -110,7 +111,9 @@ const FormMixin = (Base) => class extends Base {
     this._formName = e.name;
     this._formIcon = normalizeIcon(e.icon);
     this._formColor = e.color || PRESET_COLORS[0];
-    this._formImage = e.background_image || '';
+    this._formImageId = e.background_image_id || '';
+    this._formImage = e.background_image || (this._config?.image_library || this.config?.image_library || []).find(img => img.id === e.background_image_id)?.data || '';
+    this._formTextColor = e.text_color || 'auto'; this._formFontFamily = e.font_family || 'inherit';
     this._formType = e.type || 'event';
     const { rec, interval } = getRecurrence(e);
     this._formRecurring = rec || 'never';
@@ -152,7 +155,9 @@ const FormMixin = (Base) => class extends Base {
       };
       if ((this._formMatch || '').trim()) evt.match = this._formMatch.trim();
       if (this._formWaze && this._formWaze.trim()) evt.waze_entity = this._formWaze.trim();
-      if (this._formImage) evt.background_image = this._formImage;
+      if (this._formImageId) evt.background_image_id = this._formImageId; else if (this._formImage) evt.background_image = this._formImage;
+      if (this._formTextColor !== 'auto') evt.text_color = this._formTextColor;
+      if (this._formFontFamily !== 'inherit') evt.font_family = this._formFontFamily;
       return evt;
     }
     const evt = {
@@ -166,7 +171,9 @@ const FormMixin = (Base) => class extends Base {
     const interval = parseInt(this._formInterval, 10);
     if (evt.recurring && interval > 1) evt.interval = interval;
     if (this._formWaze && this._formWaze.trim()) evt.waze_entity = this._formWaze.trim();
-    if (this._formImage) evt.background_image = this._formImage;
+    if (this._formImageId) evt.background_image_id = this._formImageId; else if (this._formImage) evt.background_image = this._formImage;
+    if (this._formTextColor !== 'auto') evt.text_color = this._formTextColor;
+    if (this._formFontFamily !== 'inherit') evt.font_family = this._formFontFamily;
     return evt;
   }
 
@@ -305,7 +312,16 @@ const FormMixin = (Base) => class extends Base {
     reader.readAsDataURL(file);
   }
 
-  _clearFormImage() { this._formImage = ''; }
+  _clearFormImage() { this._formImage = ''; this._formImageId = ''; }
+  _selectLibraryImage(id) { this._formImageId = id || ''; const lib = this._config?.image_library || this.config?.image_library || []; this._formImage = lib.find(x => x.id === id)?.data || ''; }
+  _saveFormImageToLibrary() {
+    if (!this._formImage) return;
+    const lib = [...(this._config?.image_library || this.config?.image_library || [])];
+    const id = `img-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    lib.push({ id, name: this._formName.trim() || `Imagem ${lib.length + 1}`, data: this._formImage });
+    if (this._config) this._config = { ...this._config, image_library: lib }; else this.config = { ...this.config, image_library: lib };
+    this._formImageId = id; this._fire?.();
+  }
 
   _renderFormBody(isEdit, onSave, onDelete, onClose) {
     const today = new Date();
@@ -395,18 +411,20 @@ const FormMixin = (Base) => class extends Base {
       </div>
 
       <div class="fl">Event background image <span style="font-weight:400;opacity:.6">(optional)</span></div>
+      ${(this._config?.image_library || this.config?.image_library || []).length ? html`<div class="tr"><select class="ni" aria-label="Saved image" .value=${this._formImageId} @change=${e => this._selectLibraryImage(e.target.value)}><option value="">Uploaded image / none</option>${(this._config?.image_library || this.config?.image_library || []).map(img => html`<option value=${img.id}>${img.name}</option>`)}</select></div>` : nothing}
       <div class="image-upload">
         <input type="file" accept="image/*" aria-label="Upload event background image"
                @change=${this._handleImagePicked}>
         ${this._formImage ? html`
           <div class="image-preview">
             <img src=${this._formImage} alt="Event background preview">
-            <button class="time-clear" type="button" aria-label="Remove background image"
-                    @click=${this._clearFormImage}>Remove image</button>
+            <div style="display:flex;flex-direction:column;gap:6px"><button class="time-clear" type="button" aria-label="Remove background image" @click=${this._clearFormImage}>Remove image</button>${!this._formImageId ? html`<button class="time-clear" type="button" @click=${() => this._saveFormImageToLibrary()}>Save to image library</button>` : nothing}</div>
           </div>
         ` : html`<div class="image-help">Choose an image for this event. It is resized before being saved in the dashboard.</div>`}
       </div>
 
+      <div class="fl">Text color</div><div class="tr"><select class="ni" aria-label="Text color" .value=${this._formTextColor || 'auto'} @change=${e => { this._formTextColor = e.target.value; }}><option value="auto">Automatic</option><option value="#FFFFFF">White</option><option value="#000000">Black</option></select><input type="color" aria-label="Custom text color" .value=${this._formTextColor !== 'auto' ? this._formTextColor : '#FFFFFF'} @input=${e => { this._formTextColor = e.target.value; }}></div>
+      <div class="fl">Font family</div><div class="tr"><select class="ni" aria-label="Font family" .value=${this._formFontFamily || 'inherit'} @change=${e => { this._formFontFamily = e.target.value; }}><option value="inherit">Default</option><option value="modern">Modern sans-serif</option><option value="rounded">Rounded</option><option value="serif">Classic serif</option><option value="condensed">Condensed</option><option value="mono">Monospace</option></select></div>
       ${this._formCalendar ? nothing : html`
       <div class="fl">Repeat</div>
       <div class="tg tg-wrap">
@@ -672,7 +690,7 @@ class CountdownCard extends FormMixin(LitElement) {
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formImage: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -962,9 +980,10 @@ class CountdownCard extends FormMixin(LitElement) {
   _allEvents() {
     const now = new Date();
     return (this.config.events || []).map((e, i) => {
-      if (!e.calendar_entity) return { ...e, _idx: i };
+      const image = e.background_image || (this.config.image_library || []).find(img => img.id === e.background_image_id)?.data;
+      if (!e.calendar_entity) return { ...e, background_image: image, _idx: i };
       const events = this._calendars?.[e.calendar_entity]?.events;
-      return { ...e, _idx: i, date: nextCalendarDate(events, e.match, now) || '', recurring: false, interval: undefined };
+      return { ...e, background_image: image, _idx: i, date: nextCalendarDate(events, e.match, now) || '', recurring: false, interval: undefined };
     });
   }
 
@@ -1008,12 +1027,13 @@ class CountdownCard extends FormMixin(LitElement) {
     });
 
     const out = showPast ? proc : proc.filter(e => !e.isPast);
-    out.sort((a, b) => {
+    if (this.config.sort_mode === 'automatic') out.sort((a, b) => {
       if (a.isToday !== b.isToday) return a.isToday ? -1 : 1;
       if (!a.isPast && !b.isPast) return a.diff - b.diff;
       if (a.isPast && b.isPast) return b.diff - a.diff;
       return a.isPast ? 1 : -1;
     });
+    else out.sort((a, b) => (a._idx ?? 0) - (b._idx ?? 0));
     return out;
   }
 
@@ -1484,6 +1504,9 @@ class CountdownCard extends FormMixin(LitElement) {
       ? `background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),url("${e.background_image}");background-size:cover;background-position:center;background-repeat:no-repeat`
       : rs === 'minimal' ? '' : rs === 'soft' ? `background:${c}33` : `background:${c}`;
     const textWhite = rs === 'solid' || !!e.background_image;
+    const textColor = e.text_color || (textWhite ? '#FFFFFF' : 'var(--primary-text-color, #333)');
+    const fonts = { modern:'Arial, Helvetica, sans-serif', rounded:'Trebuchet MS, Arial, sans-serif', serif:'Georgia, Times New Roman, serif', condensed:'Arial Narrow, Roboto Condensed, sans-serif', mono:'monospace' };
+    const fontFamily = fonts[e.font_family] || 'inherit'; const textStyle = `color:${textColor};font-family:${fontFamily}`;
     const titleFontSize = Number(this.config.title_font_size) || 15;
     const dateFontSize = Number(this.config.date_font_size) || 12;
     const showProgress = this.config.show_progress === true;
@@ -1492,7 +1515,7 @@ class CountdownCard extends FormMixin(LitElement) {
     const pOpacity = this.config.progress_opacity != null ? this.config.progress_opacity : 0.15;
     return html`
       <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} ${e.background_image ? 'has-background-image' : ''} rs-${rs}"
-           style="${rowStyle}"
+           style="${rowStyle};font-family:${fontFamily}"
            @click=${() => { if (!this._suppressSwipeClick && this.config.editable !== false) this._openEdit(e); }}>
         ${showProgress && !e.isPast && !e.isToday ? html`<div class="row-progress" style="width:${pct}%;background:${textWhite ? `rgba(255,255,255,${pOpacity})` : c};opacity:${textWhite ? 1 : pOpacity}"></div>` : ''}
         ${rs === 'minimal' ? html`<div class="accent" style="background:${c}"></div>` : ''}
@@ -1500,11 +1523,11 @@ class CountdownCard extends FormMixin(LitElement) {
           <ha-icon .icon=${iconId}></ha-icon>
         </div>
         <div class="det">
-          <div class="nm" style="font-size:${titleFontSize}px">${e.name}</div>
+          <div class="nm" style="font-size:${titleFontSize}px;${textStyle}">${e.name}</div>
           ${this.config.show_date !== false ? html`
-            <div class="dt" style="font-size:${dateFontSize}px">${this._fmt(e.originalDate)}</div>
+            <div class="dt" style="font-size:${dateFontSize}px;${textStyle}">${this._fmt(e.originalDate)}</div>
             ${e.recurring && (e.yearsAtTarget > 0 || e.yearsElapsed > 0) ? html`
-              <div class="dt since">${e.yearsAtTarget > 0
+              <div class="dt since" style="${textStyle}">${e.yearsAtTarget > 0
                 ? `${this._t('turns', 'turns')} ${e.yearsAtTarget}`
                 : `${e.yearsElapsed} ${e.yearsElapsed === 1 ? this._t('year', 'year') : this._t('years', 'years')} ${this._t('ago', 'ago')}`}</div>
             ` : ''}
@@ -1512,7 +1535,7 @@ class CountdownCard extends FormMixin(LitElement) {
           ${e.waze_entity ? (() => {
             const w = this._getWazeInfo(e.waze_entity);
             return w ? html`
-              <div class="waze-row">
+              <div class="waze-row" style="${textStyle}">
                 <ha-icon icon="mdi:car" style="--mdc-icon-size:14px"></ha-icon>
                 <span class="waze-dur">${w.label}</span>
                 ${w.route ? html`<span class="waze-route">via ${w.route}</span>` : ''}
@@ -1526,17 +1549,17 @@ class CountdownCard extends FormMixin(LitElement) {
             <div class="today-ico" style="color:${textWhite ? 'rgba(255,255,255,.9)' : c}">
               <ha-icon .icon=${iconId}></ha-icon>
             </div>
-            <div class="cl" style="${textWhite ? '' : `color:var(--t2)`}">${this._t('today_label', 'today')}</div>
+            <div class="cl" style="${textStyle}">${this._t('today_label', 'today')}</div>
           ` : html`
             ${e.hasTime && !e.isPast ? html`
               <div class="timed-countdown">
                 <div class="timed-days">
-                  <span class="cv">${this._val(e)}</span>
-                  <span class="timed-days-label">${this._lbl(e)}</span>
+                  <span class="cv" style="${textStyle}">${this._val(e)}</span>
+                  <span class="timed-days-label" style="${textStyle}">${this._lbl(e)}</span>
                 </div>
                 <div class="timed-hours">
                   <span class="timed-clock">${this._timedCountdown(e).clock}</span>
-                  <span class="timed-unit">${this._t('hours', 'hours')}</span>
+                  <span class="timed-unit" style="${textStyle}">${this._t('hours', 'hours')}</span>
                 </div>
               </div>
             ` : html`
@@ -1805,7 +1828,8 @@ class CountdownCardEditor extends FormMixin(LitElement) {
 
   render() {
     if (!this._config) return html``;
-    const evts = this._config.events || [];
+    const rawEvents = this._config.events || [];
+    const evts = this._config.sort_mode === 'automatic' ? [...rawEvents].sort((a,b) => new Date((a.date || '9999-12-31').replace(' ','T')) - new Date((b.date || '9999-12-31').replace(' ','T'))) : rawEvents;
 
     return html`
       <div class="editor">
@@ -1978,6 +2002,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
         <p class="note">Automatic follows Home Assistant's interface language. You can also force Portuguese or English.</p>
 
         <div class="sec">Events (${evts.length})</div>
+        <div class="fld"><button class="tb ${this._config.sort_mode === 'automatic' ? 'on' : ''}" style="width:100%" @click=${() => this._setOption('sort_mode', this._config.sort_mode === 'automatic' ? 'manual' : 'automatic')}>${this._config.sort_mode === 'automatic' ? 'Automatic — ordered by nearest event' : 'Manual order — enable automatic ordering'}</button></div>
         <div class="evl">
           ${evts.map((ev, i) => html`
             <div class="er">
@@ -1988,8 +2013,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                 <span class="edt">${ev.calendar_entity ? `${ev.calendar_entity}${ev.match ? ` · “${ev.match}”` : ''}` : ev.date}${ev.recurring ? ` · ${recurrenceLabel(ev)}` : ''}${ev.type && ev.type !== 'event' ? ` · ${ev.type}` : ''}</span>
               </div>
               <div class="ea">
-                <button class="ib" aria-label="Move up" @click=${() => this._move(i, -1)} ?disabled=${i === 0}>▲</button>
-                <button class="ib" aria-label="Move down" @click=${() => this._move(i, 1)} ?disabled=${i === evts.length - 1}>▼</button>
+                ${this._config.sort_mode !== 'automatic' ? html`<button class="ib" aria-label="Move up" @click=${() => this._move(i, -1)} ?disabled=${i === 0}>▲</button><button class="ib" aria-label="Move down" @click=${() => this._move(i, 1)} ?disabled=${i === evts.length - 1}>▼</button>` : nothing}
                 <button class="ib" aria-label="Edit event" @click=${() => this._openEdit(i)}>✏️</button>
                 <button class="ib x" aria-label="Delete event" @click=${() => this._del(i)}>🗑️</button>
               </div>
