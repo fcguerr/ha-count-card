@@ -1520,7 +1520,7 @@ class CountdownCard extends FormMixin(LitElement) {
            @click=${() => { if (!this._suppressSwipeClick && this.config.editable !== false) this._openEdit(e); }}>
         ${showProgress && !e.isPast && !e.isToday ? html`<div class="row-progress" style="width:${pct}%;background:${textWhite ? `rgba(255,255,255,${pOpacity})` : c};opacity:${textWhite ? 1 : pOpacity}"></div>` : ''}
         ${rs === 'minimal' ? html`<div class="accent" style="background:${c}"></div>` : ''}
-        <div class="ico" style="color:${textWhite ? 'rgba(255,255,255,.9)' : c}">
+        <div class="ico" style="color:${textColor}">
           <ha-icon .icon=${iconId}></ha-icon>
         </div>
         <div class="det">
@@ -1547,7 +1547,7 @@ class CountdownCard extends FormMixin(LitElement) {
              @click=${(ev) => { if (!e.isToday) this._cycleFormat(e, ev); }}
              title="${e.isToday ? '' : 'Tap to change format'}">
           ${e.isToday ? html`
-            <div class="today-ico" style="color:${textWhite ? 'rgba(255,255,255,.9)' : c}">
+            <div class="today-ico" style="color:${textColor}">
               <ha-icon .icon=${iconId}></ha-icon>
             </div>
             <div class="cl" style="${textStyle}">${this._t('today_label', 'today')}</div>
@@ -1559,13 +1559,13 @@ class CountdownCard extends FormMixin(LitElement) {
                   <span class="timed-days-label" style="${textStyle}">${this._lbl(e)}</span>
                 </div>
                 <div class="timed-hours">
-                  <span class="timed-clock">${this._timedCountdown(e).clock}</span>
+                  <span class="timed-clock" style="${textStyle}">${this._timedCountdown(e).clock}</span>
                   <span class="timed-unit" style="${textStyle}">${this._t('hours', 'hours')}</span>
                 </div>
               </div>
             ` : html`
-              <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${!textWhite ? `color:${c}` : ''}">${this._val(e)}</div>
-              <div class="cl">${this._lbl(e)}</div>
+              <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${textStyle}">${this._val(e)}</div>
+              <div class="cl" style="${textStyle}">${this._lbl(e)}</div>
             `}
           `}
         </div>
