@@ -88,6 +88,7 @@ const FormMixin = (Base) => class extends Base {
     this._formIcon = 'calendar';
     this._formColor = PRESET_COLORS[0];
     this._formImage = ''; this._formImageId = '';
+    this._imageUploadBusy = false; this._imageUploadError = '';
     this._formTextColor = 'auto'; this._formFontFamily = 'inherit';
     this._formTextBackdropOpacity = 38;
     this._formType = 'event';
