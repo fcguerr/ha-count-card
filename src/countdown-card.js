@@ -89,6 +89,7 @@ const FormMixin = (Base) => class extends Base {
     this._formColor = PRESET_COLORS[0];
     this._formImage = ''; this._formImageId = '';
     this._formTextColor = 'auto'; this._formFontFamily = 'inherit';
+    this._formTextBackdropOpacity = 38;
     this._formType = 'event';
     this._formRecurring = 'never';
     this._formInterval = 1;
@@ -114,6 +115,7 @@ const FormMixin = (Base) => class extends Base {
     this._formImageId = e.background_image_id || '';
     this._formImage = e.background_image || (this._config?.image_library || this.config?.image_library || []).find(img => img.id === e.background_image_id)?.data || '';
     this._formTextColor = e.text_color || 'auto'; this._formFontFamily = e.font_family || 'inherit';
+    this._formTextBackdropOpacity = Math.max(0, Math.min(100, Number(e.text_backdrop_opacity ?? 38)));
     this._formType = e.type || 'event';
     const { rec, interval } = getRecurrence(e);
     this._formRecurring = rec || 'never';
@@ -158,6 +160,7 @@ const FormMixin = (Base) => class extends Base {
       if (this._formImageId) evt.background_image_id = this._formImageId; else if (this._formImage) evt.background_image = this._formImage;
       if (this._formTextColor !== 'auto') evt.text_color = this._formTextColor;
       if (this._formFontFamily !== 'inherit') evt.font_family = this._formFontFamily;
+      evt.text_backdrop_opacity = Math.max(0, Math.min(100, Number(this._formTextBackdropOpacity ?? 38)));
       return evt;
     }
     const evt = {
@@ -174,6 +177,7 @@ const FormMixin = (Base) => class extends Base {
     if (this._formImageId) evt.background_image_id = this._formImageId; else if (this._formImage) evt.background_image = this._formImage;
     if (this._formTextColor !== 'auto') evt.text_color = this._formTextColor;
     if (this._formFontFamily !== 'inherit') evt.font_family = this._formFontFamily;
+    evt.text_backdrop_opacity = Math.max(0, Math.min(100, Number(this._formTextBackdropOpacity ?? 38)));
     return evt;
   }
 
@@ -426,6 +430,9 @@ const FormMixin = (Base) => class extends Base {
 
       <div class="fl">Text color</div><div class="tr"><select class="ni" aria-label="Text color" .value=${this._formTextColor || 'auto'} @change=${e => { this._formTextColor = e.target.value; }}><option value="auto">Automatic</option><option value="#FFFFFF">White</option><option value="#000000">Black</option></select><input type="color" aria-label="Custom text color" .value=${this._formTextColor !== 'auto' ? this._formTextColor : '#FFFFFF'} @input=${e => { this._formTextColor = e.target.value; }}></div>
       <div class="fl">Font family</div><div class="tr"><select class="ni" aria-label="Font family" .value=${this._formFontFamily || 'inherit'} @change=${e => { this._formFontFamily = e.target.value; }}><option value="inherit">Default</option><option value="modern">Modern sans-serif</option><option value="rounded">Rounded</option><option value="serif">Classic serif</option><option value="condensed">Condensed</option><option value="mono">Monospace</option></select></div>
+      <div class="fl">Text background darkening (${Math.round(this._formTextBackdropOpacity ?? 38)}%)</div>
+      <div class="tr" style="display:block"><input class="ni" type="range" min="0" max="100" step="1" aria-label="Text background darkening" .value=${String(this._formTextBackdropOpacity ?? 38)} @input=${e => { this._formTextBackdropOpacity = Math.max(0, Math.min(100, Number(e.target.value))); }}></div>
+      <div class="image-help">0% disables the dark backing; 100% makes it fully opaque. This setting applies only to this event.</div>
       ${this._formCalendar ? nothing : html`
       <div class="fl">Repeat</div>
       <div class="tg tg-wrap">
@@ -691,7 +698,7 @@ class CountdownCard extends FormMixin(LitElement) {
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formTextBackdropOpacity: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -1343,12 +1350,12 @@ class CountdownCard extends FormMixin(LitElement) {
           if (item?.type === 'custom:ha-countdown') {
             if (item.card_id) {
               if (item.card_id === myId) {
-                obj[i] = { ...item, events: newEvents };
+                obj[i] = { ...item, events: newEvents, image_library: [...(this.config.image_library || [])] };
                 return true;
               }
             } else if (prevEventsJson == null ||
                        JSON.stringify(item.events || []) === prevEventsJson) {
-              obj[i] = { ...item, card_id: myId, events: newEvents };
+              obj[i] = { ...item, card_id: myId, events: newEvents, image_library: [...(this.config.image_library || [])] };
               return true;
             }
           }
@@ -1501,10 +1508,12 @@ class CountdownCard extends FormMixin(LitElement) {
     const c = this._color(e);
     const rs = this.config.row_style || 'solid';
     const iconId = resolveIcon(e.icon);
-    const rowStyle = e.background_image
-      ? `background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),url("${e.background_image}");background-size:cover;background-position:center;background-repeat:no-repeat`
+    const imageLibrary = this.config.image_library || [];
+    const backgroundImage = e.background_image || imageLibrary.find(img => img.id === e.background_image_id)?.data || '';
+    const rowStyle = backgroundImage
+      ? `background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),url("${backgroundImage}");background-size:cover;background-position:center;background-repeat:no-repeat`
       : rs === 'minimal' ? '' : rs === 'soft' ? `background:${c}33` : `background:${c}`;
-    const textWhite = rs === 'solid' || !!e.background_image;
+    const textWhite = rs === 'solid' || !!backgroundImage;
     const textColor = e.text_color || (textWhite ? '#FFFFFF' : 'var(--primary-text-color, #333)');
     const fonts = { modern:'Arial, Helvetica, sans-serif', rounded:'Trebuchet MS, Arial, sans-serif', serif:'Georgia, Times New Roman, serif', condensed:'Arial Narrow, Roboto Condensed, sans-serif', mono:'monospace' };
     const fontFamily = fonts[e.font_family] || 'inherit'; const textStyle = `color:${textColor};font-family:${fontFamily}`;
@@ -1515,8 +1524,8 @@ class CountdownCard extends FormMixin(LitElement) {
     const pct = this.config.progress_mode === 'fill' ? (100 - rawPct) : rawPct;
     const pOpacity = this.config.progress_opacity != null ? this.config.progress_opacity : 0.15;
     return html`
-      <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} ${e.background_image ? 'has-background-image' : ''} rs-${rs}"
-           style="${rowStyle};font-family:${fontFamily};--text-backdrop-opacity:${Math.max(0, Math.min(100, Number(this.config.text_backdrop_opacity ?? 38))) / 100}"
+      <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} ${backgroundImage ? 'has-background-image' : ''} rs-${rs}"
+           style="${rowStyle};font-family:${fontFamily};--text-backdrop-opacity:${Math.max(0, Math.min(100, Number(e.text_backdrop_opacity ?? 38))) / 100}"
            @click=${() => { if (!this._suppressSwipeClick && this.config.editable !== false) this._openEdit(e); }}>
         ${showProgress && !e.isPast && !e.isToday ? html`<div class="row-progress" style="width:${pct}%;background:${textWhite ? `rgba(255,255,255,${pOpacity})` : c};opacity:${textWhite ? 1 : pOpacity}"></div>` : ''}
         ${rs === 'minimal' ? html`<div class="accent" style="background:${c}"></div>` : ''}
@@ -1746,7 +1755,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       _config: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formImage: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formTextBackdropOpacity: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -1973,14 +1982,6 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                  .value=${String(this._config.date_font_size ?? 12)}
                  @input=${(e) => this._setOption('date_font_size', Number(e.target.value))}>
         </div>
-        <div class="fld">
-          <label>Text background darkening (${this._config.text_backdrop_opacity ?? 38}%)</label>
-          <input type="range" min="0" max="100" step="1"
-                 .value=${String(this._config.text_backdrop_opacity ?? 38)}
-                 @input=${(e) => this._setOption('text_backdrop_opacity', Math.max(0, Math.min(100, Number(e.target.value))))}>
-        </div>
-        <p class="note">Controls the opacity of the subtle dark background directly behind text. 0% disables it; 100% makes it fully opaque.</p>
-
         <div class="fld row">
           <label>Show add button</label>
           <label class="sw">
