@@ -1583,27 +1583,27 @@ class CountdownCard extends FormMixin(LitElement) {
         --t2: var(--secondary-text-color, #888);
         --sf: var(--secondary-background-color, #f5f5f5);
       }
-      ha-card { overflow: visible; position: relative; min-height: 100%; }
+      ha-card { overflow: visible; position: relative; min-height: 100%; display: flex; flex-direction: column; }
       .hdr { padding: 16px 16px 8px; font-size: 1.2em; font-weight: 500; color: var(--t1); }
-      .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .list { padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
       /* The single-event swipe card uses the full inner width of ha-card. */
       .list.single-event-list { padding: 0; }
-      .single-swipe { width: 100%; min-width: 0; }
+      .single-swipe { width: 100%; min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
       .single-swipe { overflow: hidden; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
-      .single-swipe-track { display: flex; will-change: transform; }
-      .single-swipe-track.is-current { width: 100%; transform: translateX(var(--swipe-offset, 0px)); }
+      .single-swipe-track { display: flex; flex: 1 1 auto; min-height: 0; will-change: transform; }
+      .single-swipe-track.is-current { width: 100%; height: 100%; transform: translateX(var(--swipe-offset, 0px)); }
       .single-swipe-track.is-transition {
-        width: 200%; animation-duration: var(--swipe-duration, 300ms);
+        width: 200%; height: 100%; animation-duration: var(--swipe-duration, 300ms);
         animation-timing-function: ease-out; animation-fill-mode: both;
       }
       .single-swipe-track.is-transition.swipe-next-0 { animation-name: count-swipe-next-0; }
       .single-swipe-track.is-transition.swipe-next-1 { animation-name: count-swipe-next-1; }
       .single-swipe-track.is-transition.swipe-prev-0 { animation-name: count-swipe-prev-0; }
       .single-swipe-track.is-transition.swipe-prev-1 { animation-name: count-swipe-prev-1; }
-      .single-swipe-track.is-transition.vertical { flex-direction: column; width: 100%; height: 200%; }
-      .single-swipe-slide { flex: 0 0 100%; width: 100%; min-width: 0; }
+      .single-swipe-track.is-transition.vertical { flex-direction: column; width: 100%; height: 200%; flex: 0 0 200%; }
+      .single-swipe-slide { flex: 0 0 100%; width: 100%; min-width: 0; min-height: 100%; display: flex; }
       .single-swipe-track.is-transition:not(.vertical) .single-swipe-slide { flex-basis: 50%; width: 50%; }
-      .single-swipe-track.is-transition.vertical .single-swipe-slide { flex: 0 0 50%; width: 100%; height: 50%; }
+      .single-swipe-track.is-transition.vertical .single-swipe-slide { flex: 0 0 50%; width: 100%; height: 50%; min-height: 0; }
       @keyframes count-swipe-next-0 { from { transform: translateX(var(--swipe-start, 0px)); } to { transform: translateX(-50%); } }
       @keyframes count-swipe-next-1 { from { transform: translateX(var(--swipe-start, 0px)); } to { transform: translateX(-50%); } }
       @keyframes count-swipe-prev-0 { from { transform: translateX(var(--swipe-start, -50%)); } to { transform: translateX(0); } }
@@ -1621,7 +1621,7 @@ class CountdownCard extends FormMixin(LitElement) {
         text-transform: uppercase; letter-spacing: 1px; color: var(--t2);
       }
       .row {
-        display: flex; align-items: center; padding: 20px 14px;
+        display: flex; align-items: center; flex: 1 1 auto; min-height: 0; padding: 20px 14px;
         border-radius: 12px; gap: 12px; cursor: default; position: relative;
         overflow: hidden;
         transition: box-shadow .15s;
