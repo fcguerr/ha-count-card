@@ -371,3 +371,60 @@ test('event list shows a small image indicator only for events with a background
   assert.match(markup, /mdi:image-outline/);
   assert.match(markup, /Has background image/);
 });
+
+
+test('manual order is the default and preserves configured event order', () => {
+  const events = [
+    { name: 'Later', date: '2027-01-20', _idx: 0 },
+    { name: 'Sooner', date: '2026-12-11', _idx: 1 },
+  ];
+  const result = card._processEvents.call({
+    config: { events, show_past: true },
+    _allEvents: () => events,
+    _nextOccurrence,
+  });
+  assert.deepEqual(result.map(e => e.name), ['Later', 'Sooner']);
+});
+
+test('automatic ordering sorts events by nearest date', () => {
+  const events = [
+    { name: 'Later', date: '2027-01-20', _idx: 0 },
+    { name: 'Sooner', date: '2026-12-11', _idx: 1 },
+  ];
+  const result = card._processEvents.call({
+    config: { events, show_past: true, sort_mode: 'automatic' },
+    _allEvents: () => events,
+    _nextOccurrence,
+  });
+  assert.deepEqual(result.map(e => e.name), ['Sooner', 'Later']);
+});
+
+test('event editor persists shared image references and per-event typography', () => {
+  const form = Object.create(card);
+  form._resetForm();
+  form._formName = 'Birthday';
+  form._formImageId = 'birthday-bg';
+  form._formTextColor = '#FFFFFF';
+  form._formFontFamily = 'serif';
+  form._calY = 2027; form._calM = 2; form._calD = 15;
+  const event = form._buildEventFromForm();
+  assert.equal(event.background_image_id, 'birthday-bg');
+  assert.equal(event.background_image, undefined);
+  assert.equal(event.text_color, '#FFFFFF');
+  assert.equal(event.font_family, 'serif');
+});
+
+test('legacy inline event images remain supported alongside the shared image library', () => {
+  const image = 'data:image/jpeg;base64,abc';
+  const events = card._allEvents.call({
+    config: { events: [{ name: 'Legacy', date: '2026-12-20', background_image: image }] },
+  });
+  assert.equal(events[0].background_image, image);
+  const shared = card._allEvents.call({
+    config: {
+      events: [{ name: 'Shared', date: '2026-12-20', background_image_id: 'bg-1' }],
+      image_library: [{ id: 'bg-1', name: 'Birthday', data: image }],
+    },
+  });
+  assert.equal(shared[0].background_image, image);
+});
