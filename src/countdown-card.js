@@ -1516,7 +1516,7 @@ class CountdownCard extends FormMixin(LitElement) {
     const pOpacity = this.config.progress_opacity != null ? this.config.progress_opacity : 0.15;
     return html`
       <div class="row ${e.isPast ? 'past' : ''} ${this.config.editable !== false ? 'editable' : ''} ${e.isToday ? 'today' : ''} ${e.background_image ? 'has-background-image' : ''} rs-${rs}"
-           style="${rowStyle};font-family:${fontFamily}"
+           style="${rowStyle};font-family:${fontFamily};--text-backdrop-opacity:${Math.max(0, Math.min(100, Number(this.config.text_backdrop_opacity ?? 38))) / 100}"
            @click=${() => { if (!this._suppressSwipeClick && this.config.editable !== false) this._openEdit(e); }}>
         ${showProgress && !e.isPast && !e.isToday ? html`<div class="row-progress" style="width:${pct}%;background:${textWhite ? `rgba(255,255,255,${pOpacity})` : c};opacity:${textWhite ? 1 : pOpacity}"></div>` : ''}
         ${rs === 'minimal' ? html`<div class="accent" style="background:${c}"></div>` : ''}
@@ -1663,7 +1663,7 @@ class CountdownCard extends FormMixin(LitElement) {
       .dt.since { font-style: italic; }
       /* Subtle backing follows the text itself, preserving the existing layout. */
       .text-backdrop {
-        background: rgba(0, 0, 0, .38);
+        background: rgba(0, 0, 0, var(--text-backdrop-opacity, .38));
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
         border-radius: 3px;
@@ -1973,6 +1973,13 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                  .value=${String(this._config.date_font_size ?? 12)}
                  @input=${(e) => this._setOption('date_font_size', Number(e.target.value))}>
         </div>
+        <div class="fld">
+          <label>Text background darkening (${this._config.text_backdrop_opacity ?? 38}%)</label>
+          <input type="range" min="0" max="100" step="1"
+                 .value=${String(this._config.text_backdrop_opacity ?? 38)}
+                 @input=${(e) => this._setOption('text_backdrop_opacity', Math.max(0, Math.min(100, Number(e.target.value))))}>
+        </div>
+        <p class="note">Controls the opacity of the subtle dark background directly behind text. 0% disables it; 100% makes it fully opaque.</p>
 
         <div class="fld row">
           <label>Show add button</label>
