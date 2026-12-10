@@ -476,18 +476,46 @@ const FormMixin = (Base) => class extends Base {
       </div>
 
       <div class="fl">Event background image <span style="font-weight:400;opacity:.6">(optional)</span></div>
-      ${(this._config?.image_library || this.config?.image_library || []).length ? html`<div class="tr"><select class="ni" aria-label="Saved image" .value=${this._formImageId} @change=${e => this._selectLibraryImage(e.target.value)}><option value="">Uploaded image / none</option>${(this._config?.image_library || this.config?.image_library || []).map(img => html`<option value=${img.id}>${img.name}</option>`)}</select></div>` : nothing}
       <div class="image-upload">
-        <input type="file" accept="image/*" aria-label="Upload event background image"
-               @change=${this._handleImagePicked}>
+        <input type="file" accept="image/*" aria-label="Add image to library"
+               ?disabled=${this._imageUploadBusy} @change=${this._handleImagePicked}>
+        <div class="image-help">Uploading adds the image to this card library and selects it for this event. Maximum file size: 12 MB.</div>
+        ${this._imageUploadBusy ? html`<div class="image-help">Processing image…</div>` : nothing}
+        ${this._imageUploadError ? html`<div class="image-error">${this._imageUploadError}</div>` : nothing}
         ${this._formImage ? html`
           <div class="image-preview">
-            <img src=${this._formImage} alt="Event background preview">
-            <div style="display:flex;flex-direction:column;gap:6px"><button class="time-clear" type="button" aria-label="Remove background image" @click=${this._clearFormImage}>Remove image</button>${!this._formImageId ? html`<button class="time-clear" type="button" @click=${() => this._saveFormImageToLibrary()}>Save to image library</button>` : nothing}</div>
+            <img src=${this._formImage} alt="Selected event background preview">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <strong>${imageLibrary.find(image => image.id === this._formImageId)?.name || "Selected image"}</strong>
+              <button class="time-clear" type="button" aria-label="Remove background image from this event" @click=${this._clearFormImage}>Remove from event</button>
+            </div>
           </div>
-        ` : html`<div class="image-help">Choose an image for this event. It is resized before being saved in the dashboard.</div>`}
+        ` : html`<div class="image-help">No image selected for this event.</div>`}
       </div>
-
+      ${imageLibrary.length ? html`
+        <div class="image-library">
+          ${imageLibrary.map(image => {
+            const usage = this._imageUsage(image.id);
+            return html`
+              <div class="image-library-item">
+                <img src=${image.data} alt="">
+                <div class="image-library-info">
+                  <input class="ni image-library-name" aria-label="Image name"
+                         .value=${image.name || "Image"}
+                         @change=${event => this._renameLibraryImage(image.id, event.target.value)}>
+                  <div class="image-library-actions">
+                    <button class="time-clear" type="button" @click=${() => this._selectLibraryImage(image.id)}>Use</button>
+                    <button class="time-clear" type="button" ?disabled=${usage > 0}
+                            title=${usage ? "Used by " + usage + " event(s); remove it from those events first." : "Delete saved image"}
+                            @click=${() => this._deleteLibraryImage(image.id)}>Delete</button>
+                  </div>
+                  <div class="image-help">${usage ? "Used by " + usage + " event(s)" : "Not used by any event"}${this._formImageId === image.id ? " · Selected" : ""}</div>
+                </div>
+              </div>
+            `;
+          })}
+        </div>
+      ` : nothing}
       <div class="fl">Text color</div><div class="tr"><select class="ni" aria-label="Text color" .value=${this._formTextColor || 'auto'} @change=${e => { this._formTextColor = e.target.value; }}><option value="auto">Automatic</option><option value="#FFFFFF">White</option><option value="#000000">Black</option></select><input type="color" aria-label="Custom text color" .value=${this._formTextColor !== 'auto' ? this._formTextColor : '#FFFFFF'} @input=${e => { this._formTextColor = e.target.value; }}></div>
       <div class="fl">Font family</div><div class="tr"><select class="ni" aria-label="Font family" .value=${this._formFontFamily || 'inherit'} @change=${e => { this._formFontFamily = e.target.value; }}><option value="inherit">Default</option><option value="modern">Modern sans-serif</option><option value="rounded">Rounded</option><option value="serif">Classic serif</option><option value="condensed">Condensed</option><option value="mono">Monospace</option></select></div>
       <div class="fl">Text background darkening (${Math.round(this._formTextBackdropOpacity ?? 38)}%)</div>
@@ -678,6 +706,14 @@ const FORM_STYLES = css`
   .image-help { font-size: .78em; color: var(--t2); }
   .image-preview { display: flex; align-items: center; gap: 10px; }
   .image-preview img { width: 112px; height: 64px; object-fit: cover; border-radius: 8px; }
+  .image-error { font-size: .8em; color: var(--error-color, #C62828); }
+  .image-library { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .image-library-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: var(--sf, var(--secondary-background-color, #f5f5f5)); }
+  .image-library-item > img { width: 76px; height: 56px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .image-library-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .image-library-name { min-width: 0; font-size: .9em; font-weight: 600; }
+  .image-library-actions { display: flex; gap: 8px; align-items: center; }
+  .image-library-actions button:disabled { opacity: .35; cursor: not-allowed; }
   .cdot {
     width: 36px; height: 36px; border-radius: 50%;
     border: 3px solid transparent; cursor: pointer; transition: transform .15s;
