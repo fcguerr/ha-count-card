@@ -1431,7 +1431,7 @@ class CountdownCard extends FormMixin(LitElement) {
     const current = this._currentEvent(events);
 
     return html`
-      <ha-card>
+      <ha-card style="width:${Math.max(50, Math.min(100, Number(this.config.card_width ?? 100)))}%;min-height:${Math.max(0, Math.min(600, Number(this.config.card_height ?? 0)))}px;box-sizing:border-box">
         ${this.config.title !== false
           ? html`<div class="hdr">${this.config.title || 'Countdowns'}</div>` : ''}
         <div class="list ${events.length > 0 ? 'single-event-list' : ''}">
@@ -1621,7 +1621,7 @@ class CountdownCard extends FormMixin(LitElement) {
         text-transform: uppercase; letter-spacing: 1px; color: var(--t2);
       }
       .row {
-        display: flex; align-items: center; padding: 16px 14px;
+        display: flex; align-items: center; padding: 20px 14px;
         border-radius: 12px; gap: 12px; cursor: default; position: relative;
         overflow: hidden;
         transition: box-shadow .15s;
@@ -1876,6 +1876,19 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                  @input=${(e) => this._setTitle(e.target.value)}>
         </div>
         ` : ''}
+
+        <div class="sec">Card dimensions</div>
+        <div class="fld">
+          <label>Card width (${this._config.card_width ?? 100}%)</label>
+          <input type="range" min="50" max="100" step="5" .value=${String(this._config.card_width ?? 100)}
+                 @input=${e => this._setOption('card_width', Number(e.target.value))}>
+        </div>
+        <div class="fld">
+          <label>Minimum card height (${this._config.card_height ?? 0}px)</label>
+          <input type="range" min="0" max="600" step="4" .value=${String(this._config.card_height ?? 0)}
+                 @input=${e => this._setOption('card_height', Number(e.target.value))}>
+        </div>
+        <p class="note">Width is a percentage of the available dashboard column. Height sets a minimum; 0 keeps the natural height. The event panel has also been increased by 8 px.</p>
 
         ${html`
           <div class="fld row">
