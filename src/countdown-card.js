@@ -305,6 +305,7 @@ const FormMixin = (Base) => class extends Base {
         const context = canvas.getContext('2d');
         if (!context) return;
         context.drawImage(img, 0, 0, canvas.width, canvas.height);
+        this._formImageId = '';
         this._formImage = canvas.toDataURL('image/jpeg', 0.82);
       };
       img.src = reader.result;
@@ -1829,7 +1830,8 @@ class CountdownCardEditor extends FormMixin(LitElement) {
   render() {
     if (!this._config) return html``;
     const rawEvents = this._config.events || [];
-    const evts = this._config.sort_mode === 'automatic' ? [...rawEvents].sort((a,b) => new Date((a.date || '9999-12-31').replace(' ','T')) - new Date((b.date || '9999-12-31').replace(' ','T'))) : rawEvents;
+    const evts = rawEvents.map((event, sourceIndex) => ({ ...event, _sourceIndex: sourceIndex }));
+    if (this._config.sort_mode === 'automatic') evts.sort((a,b) => new Date((a.date || '9999-12-31').replace(' ','T')) - new Date((b.date || '9999-12-31').replace(' ','T')));
 
     return html`
       <div class="editor">
@@ -2013,9 +2015,9 @@ class CountdownCardEditor extends FormMixin(LitElement) {
                 <span class="edt">${ev.calendar_entity ? `${ev.calendar_entity}${ev.match ? ` · “${ev.match}”` : ''}` : ev.date}${ev.recurring ? ` · ${recurrenceLabel(ev)}` : ''}${ev.type && ev.type !== 'event' ? ` · ${ev.type}` : ''}</span>
               </div>
               <div class="ea">
-                ${this._config.sort_mode !== 'automatic' ? html`<button class="ib" aria-label="Move up" @click=${() => this._move(i, -1)} ?disabled=${i === 0}>▲</button><button class="ib" aria-label="Move down" @click=${() => this._move(i, 1)} ?disabled=${i === evts.length - 1}>▼</button>` : nothing}
-                <button class="ib" aria-label="Edit event" @click=${() => this._openEdit(i)}>✏️</button>
-                <button class="ib x" aria-label="Delete event" @click=${() => this._del(i)}>🗑️</button>
+                ${this._config.sort_mode !== 'automatic' ? html`<button class="ib" aria-label="Move up" @click=${() => this._move(ev._sourceIndex, -1)} ?disabled=${i === 0}>▲</button><button class="ib" aria-label="Move down" @click=${() => this._move(ev._sourceIndex, 1)} ?disabled=${i === evts.length - 1}>▼</button>` : nothing}
+                <button class="ib" aria-label="Edit event" @click=${() => this._openEdit(ev._sourceIndex)}>✏️</button>
+                <button class="ib x" aria-label="Delete event" @click=${() => this._del(ev._sourceIndex)}>🗑️</button>
               </div>
             </div>
           `)}
