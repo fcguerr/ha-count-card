@@ -392,6 +392,7 @@ const FormMixin = (Base) => class extends Base {
   }
   _renderFormBody(isEdit, onSave, onDelete, onClose) {
     const today = new Date();
+    const imageLibrary = this._imageConfig().image_library || [];
 
     return html`
       <div class="fh">
@@ -479,7 +480,7 @@ const FormMixin = (Base) => class extends Base {
 
       <div class="fl">Event background image <span style="font-weight:400;opacity:.6">(optional)</span></div>
       <div class="image-upload">
-        <input type="file" accept="image/*" aria-label="Add image to library"
+        <input type="file" accept="image/*" aria-label="Upload event background image"
                ?disabled=${this._imageUploadBusy} @change=${this._handleImagePicked}>
         <div class="image-help">Uploading adds the image to this card library and selects it for this event. Maximum file size: 12 MB.</div>
         ${this._imageUploadBusy ? html`<div class="image-help">Processing image…</div>` : nothing}
