@@ -1524,22 +1524,22 @@ class CountdownCard extends FormMixin(LitElement) {
           <ha-icon .icon=${iconId}></ha-icon>
         </div>
         <div class="det">
-          <div class="nm" style="font-size:${titleFontSize}px;${textStyle}">${e.name}</div>
+          <div class="nm" style="font-size:${titleFontSize}px;${textStyle}"><span class="text-backdrop">${e.name}</span></div>
           ${this.config.show_date !== false ? html`
-            <div class="dt" style="font-size:${dateFontSize}px;${textStyle}">${this._fmt(e.originalDate)}</div>
+            <div class="dt" style="font-size:${dateFontSize}px;${textStyle}"><span class="text-backdrop">${this._fmt(e.originalDate)}</span></div>
             ${e.recurring && (e.yearsAtTarget > 0 || e.yearsElapsed > 0) ? html`
-              <div class="dt since" style="${textStyle}">${e.yearsAtTarget > 0
+              <div class="dt since" style="${textStyle}"><span class="text-backdrop">${e.yearsAtTarget > 0
                 ? `${this._t('turns', 'turns')} ${e.yearsAtTarget}`
-                : `${e.yearsElapsed} ${e.yearsElapsed === 1 ? this._t('year', 'year') : this._t('years', 'years')} ${this._t('ago', 'ago')}`}</div>
+                : `${e.yearsElapsed} ${e.yearsElapsed === 1 ? this._t('year', 'year') : this._t('years', 'years')} ${this._t('ago', 'ago')}`}</span></div>
             ` : ''}
           ` : ''}
           ${e.waze_entity ? (() => {
             const w = this._getWazeInfo(e.waze_entity);
             return w ? html`
               <div class="waze-row" style="${textStyle}">
-                <ha-icon icon="mdi:car" style="--mdc-icon-size:14px"></ha-icon>
+                <span class="text-backdrop"><ha-icon icon="mdi:car" style="--mdc-icon-size:14px"></ha-icon>
                 <span class="waze-dur">${w.label}</span>
-                ${w.route ? html`<span class="waze-route">via ${w.route}</span>` : ''}
+                ${w.route ? html`<span class="waze-route">via ${w.route}</span>` : ''}</span>
               </div>` : '';
           })() : ''}
         </div>
@@ -1550,22 +1550,22 @@ class CountdownCard extends FormMixin(LitElement) {
             <div class="today-ico" style="color:${textColor}">
               <ha-icon .icon=${iconId}></ha-icon>
             </div>
-            <div class="cl" style="${textStyle}">${this._t('today_label', 'today')}</div>
+            <div class="cl" style="${textStyle}"><span class="text-backdrop">${this._t('today_label', 'today')}</span></div>
           ` : html`
             ${e.hasTime && !e.isPast ? html`
               <div class="timed-countdown">
                 <div class="timed-days">
-                  <span class="cv" style="${textStyle}">${this._val(e)}</span>
-                  <span class="timed-days-label" style="${textStyle}">${this._lbl(e)}</span>
+                  <span class="cv" style="${textStyle}"><span class="text-backdrop">${this._val(e)}</span></span>
+                  <span class="timed-days-label" style="${textStyle}"><span class="text-backdrop">${this._lbl(e)}</span></span>
                 </div>
                 <div class="timed-hours">
-                  <span class="timed-clock" style="${textStyle}">${this._timedCountdown(e).clock}</span>
-                  <span class="timed-unit" style="${textStyle}">${this._t('hours', 'hours')}</span>
+                  <span class="timed-clock" style="${textStyle}"><span class="text-backdrop">${this._timedCountdown(e).clock}</span></span>
+                  <span class="timed-unit" style="${textStyle}"><span class="text-backdrop">${this._t('hours', 'hours')}</span></span>
                 </div>
               </div>
             ` : html`
-              <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${textStyle}">${this._val(e)}</div>
-              <div class="cl" style="${textStyle}">${this._lbl(e)}</div>
+              <div class="cv ${this._getFormat(e) === 'detail' ? 'detail' : ''}" style="${textStyle}"><span class="text-backdrop">${this._val(e)}</span></div>
+              <div class="cl" style="${textStyle}"><span class="text-backdrop">${this._lbl(e)}</span></div>
             `}
           `}
         </div>
@@ -1661,6 +1661,15 @@ class CountdownCard extends FormMixin(LitElement) {
       .row.rs-solid .timed-clock { color: #fff; }
       .dt { font-size: .78em; color: var(--t2); margin-top: 2px; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
       .dt.since { font-style: italic; }
+      /* Subtle backing follows the text itself, preserving the existing layout. */
+      .text-backdrop {
+        background: rgba(0, 0, 0, .38);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        border-radius: 3px;
+        padding: 1px 3px;
+        box-shadow: 0 0 2px rgba(0,0,0,.18);
+      }
       .row.has-background-image .nm, .row.has-background-image .dt,
       .row.has-background-image .cv, .row.has-background-image .cl,
       .row.has-background-image .timed-days-label, .row.has-background-image .timed-unit,
