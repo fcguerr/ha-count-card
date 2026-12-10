@@ -112,8 +112,9 @@ const FormMixin = (Base) => class extends Base {
     this._formName = e.name;
     this._formIcon = normalizeIcon(e.icon);
     this._formColor = e.color || PRESET_COLORS[0];
-    this._formImageId = e.background_image_id || '';
-    this._formImage = e.background_image || (this._config?.image_library || this.config?.image_library || []).find(img => img.id === e.background_image_id)?.data || '';
+    const savedImage = (this._config?.image_library || this.config?.image_library || []).find(img => img.id === e.background_image_id);
+    this._formImageId = savedImage ? savedImage.id : '';
+    this._formImage = e.background_image || savedImage?.data || '';
     this._formTextColor = e.text_color || 'auto'; this._formFontFamily = e.font_family || 'inherit';
     this._formTextBackdropOpacity = Math.max(0, Math.min(100, Number(e.text_backdrop_opacity ?? 38)));
     this._formType = e.type || 'event';
@@ -794,7 +795,7 @@ class CountdownCard extends FormMixin(LitElement) {
       _formats: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formTextBackdropOpacity: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formTextBackdropOpacity: { state: true }, _imageUploadBusy: { state: true }, _imageUploadError: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
@@ -1851,7 +1852,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
       _config: { state: true },
       _showForm: { state: true }, _editIdx: { state: true },
       _formName: { state: true }, _formIcon: { state: true },
-      _formColor: { state: true }, _formImage: { state: true }, _formTextBackdropOpacity: { state: true }, _formType: { state: true },
+      _formColor: { state: true }, _formImage: { state: true }, _formImageId: { state: true }, _formTextColor: { state: true }, _formFontFamily: { state: true }, _formTextBackdropOpacity: { state: true }, _imageUploadBusy: { state: true }, _imageUploadError: { state: true }, _formType: { state: true },
       _formRecurring: { state: true },
       _formInterval: { state: true },
       _calY: { state: true }, _calM: { state: true }, _calD: { state: true }, _calView: { state: true },
