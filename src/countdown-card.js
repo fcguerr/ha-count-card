@@ -295,39 +295,99 @@ const FormMixin = (Base) => class extends Base {
     `;
   }
 
+  _imageConfig() { return this._config || this.config || {}; }
+
+  _commitImageLibrary(library) {
+    if (this._config) {
+      this._config = { ...this._config, image_library: library };
+      this._fire?.();
+      return;
+    }
+    const previousEvents = JSON.stringify(this.config?.events || []);
+    this.config = { ...this.config, image_library: library };
+    this._persistToHA?.(previousEvents);
+  }
+
   _handleImagePicked(ev) {
-    const file = ev.target.files?.[0];
-    if (!file || !file.type?.startsWith('image/')) return;
+    const input = ev.currentTarget || ev.target;
+    const file = input?.files?.[0];
+    if (input) input.value = '';
+    if (!file) return;
+    if (!file.type?.startsWith('image/')) { this._imageUploadError = 'Please choose a valid image file.'; return; }
+    if (file.size > 12 * 1024 * 1024) { this._imageUploadError = 'Image is too large. Maximum size is 12 MB.'; return; }
+    this._imageUploadBusy = true;
+    this._imageUploadError = '';
+    const fail = message => { this._imageUploadBusy = false; this._imageUploadError = message; };
     const reader = new FileReader();
+    reader.onerror = () => fail('The image could not be read. Please try another file.');
     reader.onload = () => {
       const img = new Image();
+      img.onerror = () => fail('The selected file is not a supported image.');
       img.onload = () => {
-        const scale = Math.min(1, 1400 / img.width, 900 / img.height);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const context = canvas.getContext('2d');
-        if (!context) return;
-        context.drawImage(img, 0, 0, canvas.width, canvas.height);
-        this._formImageId = '';
-        this._formImage = canvas.toDataURL('image/jpeg', 0.82);
+        try {
+          const scale = Math.min(1, 1400 / img.width, 900 / img.height);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const context = canvas.getContext('2d');
+          if (!context) return fail('Could not process this image in the browser.');
+          context.drawImage(img, 0, 0, canvas.width, canvas.height);
+          this._formImage = canvas.toDataURL('image/jpeg', 0.82);
+          this._formImageId = '';
+          this._saveFormImageToLibrary(file.name.replace(/\.[^.]+$/, ''));
+          this._imageUploadBusy = false;
+          this._imageUploadError = '';
+        } catch (error) {
+          console.warn('countdown-card: image processing failed', error);
+          fail('Could not process this image. Please try another file.');
+        }
       };
-      img.src = reader.result;
+      img.src = String(reader.result || '');
     };
     reader.readAsDataURL(file);
   }
 
   _clearFormImage() { this._formImage = ''; this._formImageId = ''; }
-  _selectLibraryImage(id) { this._formImageId = id || ''; const lib = this._config?.image_library || this.config?.image_library || []; this._formImage = lib.find(x => x.id === id)?.data || ''; }
-  _saveFormImageToLibrary() {
-    if (!this._formImage) return;
-    const lib = [...(this._config?.image_library || this.config?.image_library || [])];
-    const id = `img-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-    lib.push({ id, name: this._formName.trim() || `Imagem ${lib.length + 1}`, data: this._formImage });
-    if (this._config) this._config = { ...this._config, image_library: lib }; else this.config = { ...this.config, image_library: lib };
-    this._formImageId = id; this._fire?.();
+
+  _selectLibraryImage(id) {
+    const image = (this._imageConfig().image_library || []).find(item => item.id === id);
+    if (!image?.data) {
+      this._formImageId = '';
+      this._formImage = '';
+      this._imageUploadError = 'This saved image is unavailable. Upload it again.';
+      return;
+    }
+    this._formImageId = image.id;
+    this._formImage = image.data;
+    this._imageUploadError = '';
   }
 
+  _saveFormImageToLibrary(name) {
+    if (!this._formImage) return;
+    const library = [...(this._imageConfig().image_library || [])];
+    const id = 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+    const cleanName = String(name || '').trim().replace(/\.[^.]+$/, '') || this._formName.trim() || ('Image ' + (library.length + 1));
+    library.push({ id, name: cleanName, data: this._formImage });
+    this._commitImageLibrary(library);
+    this._formImageId = id;
+  }
+
+  _renameLibraryImage(id, name) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return;
+    const library = (this._imageConfig().image_library || []).map(image => image.id === id ? { ...image, name: cleanName } : image);
+    this._commitImageLibrary(library);
+  }
+
+  _imageUsage(id) {
+    return (this._imageConfig().events || []).filter(event => event.background_image_id === id).length;
+  }
+
+  _deleteLibraryImage(id) {
+    if (this._imageUsage(id) > 0) return;
+    this._commitImageLibrary((this._imageConfig().image_library || []).filter(image => image.id !== id));
+    if (this._formImageId === id) this._clearFormImage();
+  }
   _renderFormBody(isEdit, onSave, onDelete, onClose) {
     const today = new Date();
 
