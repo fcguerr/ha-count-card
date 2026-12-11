@@ -1947,6 +1947,11 @@ class CountdownCardEditor extends FormMixin(LitElement) {
   render() {
     if (!this._config) return html``;
     const rawEvents = this._config.events || [];
+    const imageLibrary = this._config.image_library || [];
+    const eventHasBackgroundImage = (event) => Boolean(
+      event.background_image ||
+      (event.background_image_id && imageLibrary.some(image => image.id === event.background_image_id))
+    );
     const evts = rawEvents.map((event, sourceIndex) => ({ ...event, _sourceIndex: sourceIndex }));
     if (this._config.sort_mode === 'automatic') {
       const now = new Date(); const today = new Date(now); today.setHours(0, 0, 0, 0);
@@ -2165,7 +2170,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
               <div class="ei-dot" style="background:${ev.color || PRESET_COLORS[0]}"></div>
               <div class="einf">
                 <span class="en">${ev.name}</span>
-                ${ev.background_image ? html`<ha-icon class="ei-image" icon="mdi:image-outline" title="Has background image" aria-label="Has background image"></ha-icon>` : nothing}
+                ${eventHasBackgroundImage(ev) ? html`<ha-icon class="ei-image" icon="mdi:image-outline" title="Has background image" aria-label="Has background image"></ha-icon>` : nothing}
                 <span class="edt">${ev.calendar_entity ? `${ev.calendar_entity}${ev.match ? ` · “${ev.match}”` : ''}` : ev.date}${ev.recurring ? ` · ${recurrenceLabel(ev)}` : ''}${ev.type && ev.type !== 'event' ? ` · ${ev.type}` : ''}</span>
               </div>
               <div class="ea">
