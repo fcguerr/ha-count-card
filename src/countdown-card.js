@@ -1881,13 +1881,6 @@ class CountdownCardEditor extends FormMixin(LitElement) {
     }));
   }
 
-  _eventHasBackgroundImage(event) {
-    if (event?.background_image) return true;
-    const imageId = event?.background_image_id;
-    if (!imageId) return false;
-    return (this._config?.image_library || []).some(image => image.id === imageId && !!image.data);
-  }
-
   _openNew() { this._resetForm(); this._editIdx = -1; this._showForm = true; }
 
   _openEdit(i) {
