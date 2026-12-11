@@ -1881,6 +1881,13 @@ class CountdownCardEditor extends FormMixin(LitElement) {
     }));
   }
 
+  _eventHasBackgroundImage(event) {
+    if (event?.background_image) return true;
+    const imageId = event?.background_image_id;
+    if (!imageId) return false;
+    return (this._config?.image_library || []).some(image => image.id === imageId && !!image.data);
+  }
+
   _openNew() { this._resetForm(); this._editIdx = -1; this._showForm = true; }
 
   _openEdit(i) {
@@ -2165,7 +2172,7 @@ class CountdownCardEditor extends FormMixin(LitElement) {
               <div class="ei-dot" style="background:${ev.color || PRESET_COLORS[0]}"></div>
               <div class="einf">
                 <span class="en">${ev.name}</span>
-                ${ev.background_image ? html`<ha-icon class="ei-image" icon="mdi:image-outline" title="Has background image" aria-label="Has background image"></ha-icon>` : nothing}
+                ${this._eventHasBackgroundImage(ev) ? html`<ha-icon class="ei-image" icon="mdi:image-outline" title="Has background image" aria-label="Has background image"></ha-icon>` : nothing}
                 <span class="edt">${ev.calendar_entity ? `${ev.calendar_entity}${ev.match ? ` · “${ev.match}”` : ''}` : ev.date}${ev.recurring ? ` · ${recurrenceLabel(ev)}` : ''}${ev.type && ev.type !== 'event' ? ` · ${ev.type}` : ''}</span>
               </div>
               <div class="ea">
